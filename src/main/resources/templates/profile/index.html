@@ -1,0 +1,199 @@
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/public-layout}">
+
+<head>
+    <title>My Profile</title>
+</head>
+
+<body>
+    <section layout:fragment="content" class="py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <h3 class="fw-bold mb-4"><i class="fas fa-id-card me-2"></i>My Profile</h3>
+
+                <div class="row">
+                    <!-- LEFT COLUMN: AVATAR & INFO -->
+                    <div class="col-md-4 mb-4">
+                        <div class="card shadow-sm border-0 text-center p-4 h-100">
+                            <div class="position-relative d-inline-block mx-auto mb-3">
+                                <img th:src="${user.avatar != null ? '/user-photos/' + user.avatar : 'https://via.placeholder.com/150'}"
+                                    class="rounded-circle shadow-sm border border-3 border-white"
+                                    style="width: 150px; height: 150px; object-fit: cover;" id="avatarPreview">
+                                <button class="btn btn-sm btn-primary position-absolute bottom-0 end-0 rounded-circle"
+                                    onclick="document.getElementById('avatarInput').click()" title="Change Avatar">
+                                    <i class="fas fa-camera"></i>
+                                </button>
+                            </div>
+
+                            <h4 class="fw-bold text-primary mb-1" th:text="${user.fullName}">Display Name</h4>
+                            <span class="badge bg-secondary" th:text="${user.role}">ROLE</span>
+
+                            <form th:action="@{/profile/avatar}" method="post" enctype="multipart/form-data"
+                                id="avatarForm" class="d-none">
+                                <input type="file" name="avatarItem" id="avatarInput" accept="image/*"
+                                    onchange="document.getElementById('avatarForm').submit()">
+                            </form>
+
+                            <hr class="my-4">
+                            <div class="text-start small text-muted">
+                                <p class="mb-2"><i class="fas fa-envelope me-2 w-25"></i> <span
+                                        th:text="${user.email}">email@example.com</span></p>
+                                <p class="mb-2"><i class="fas fa-calendar me-2 w-25"></i> Joined: <span
+                                        th:text="${#temporals.format(user.createdAt, 'dd/MM/yyyy')}"></span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: EDIT FORMS -->
+                    <div class="col-md-8">
+                        <!-- Personal Info -->
+                        <div class="card shadow-sm border-0 mb-4">
+                            <div class="card-header bg-white fw-bold border-bottom">
+                                <i class="fas fa-user-edit me-2"></i>Personal Information
+                            </div>
+                            <div class="card-body">
+                                <form th:action="@{/profile/update}" method="post" th:object="${user}">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Full Name</label>
+                                            <input type="text" class="form-control" name="fullName"
+                                                th:value="${user.fullName}" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Citizen ID (CCCD)</label>
+                                            <input type="text" class="form-control" name="citizenId"
+                                                th:value="${user.citizenId}">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Phone Number</label>
+                                            <input type="text" class="form-control" name="phoneNumber"
+                                                th:value="${user.phoneNumber}">
+                                        </div>
+                                        <div class="col-12 text-end">
+                                            <button type="submit" class="btn btn-success fw-bold">
+                                                <i class="fas fa-save me-2"></i>Save Changes
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Change Password -->
+                        <div class="card shadow-sm border-0 mb-4">
+                            <div class="card-header bg-white fw-bold border-bottom text-danger">
+                                <i class="fas fa-lock me-2"></i>Security Settings
+                            </div>
+                            <div class="card-body">
+                                <form th:action="@{/profile/change-password}" method="post">
+                                    <div class="row g-3">
+                                        <div class="col-md-12">
+                                            <label class="form-label">Current Password</label>
+                                            <input type="password" class="form-control" name="currentPassword" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">New Password</label>
+                                            <input type="password" class="form-control" name="newPassword" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Confirm New Password</label>
+                                            <input type="password" class="form-control" name="confirmPassword" required>
+                                        </div>
+                                        <div class="col-12 text-end">
+                                            <button type="submit" class="btn btn-outline-danger fw-bold">
+                                                Update Password
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Professional Profile (For Doctors) -->
+                        <div class="card shadow-sm border-0 mb-4 bg-primary-subtle" th:if="${doctorProfile != null}">
+                            <div class="card-header bg-primary text-white fw-bold border-bottom">
+                                <i class="fas fa-user-md me-2"></i>Professional Profile (Doctor)
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small text-primary-emphasis">License
+                                            Number</label>
+                                        <div class="form-control-plaintext bg-white px-2 rounded"
+                                            th:text="${doctorProfile.licenseNumber}"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label
+                                            class="form-label fw-bold small text-primary-emphasis">Specialization</label>
+                                        <div class="form-control-plaintext bg-white px-2 rounded"
+                                            th:text="${doctorProfile.specialization}"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small text-primary-emphasis">Degree</label>
+                                        <div class="form-control-plaintext bg-white px-2 rounded"
+                                            th:text="${doctorProfile.degree}"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small text-primary-emphasis">Experience</label>
+                                        <div class="form-control-plaintext bg-white px-2 rounded"><span
+                                                th:text="${doctorProfile.yearOfExperience}"></span> years</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-bold small text-primary-emphasis">University</label>
+                                        <div class="form-control-plaintext bg-white px-2 rounded"
+                                            th:text="${doctorProfile.university}"></div>
+                                    </div>
+                                    <div class="col-12 small text-muted fst-italic mt-2">
+                                        <i class="fas fa-info-circle"></i> This information is managed by the
+                                        administrator. Contact HR to update.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Professional Profile (For Receptionists) -->
+                        <div class="card shadow-sm border-0 mb-4 bg-warning-subtle"
+                            th:if="${receptionistProfile != null}">
+                            <div class="card-header bg-warning text-dark fw-bold border-bottom">
+                                <i class="fas fa-concierge-bell me-2"></i>Professional Profile (Receptionist)
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small text-dark-emphasis">Degree</label>
+                                        <div class="form-control-plaintext bg-white px-2 rounded"
+                                            th:text="${receptionistProfile.degree}"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small text-dark-emphasis">Foreign
+                                            Language</label>
+                                        <div class="form-control-plaintext bg-white px-2 rounded"
+                                            th:text="${receptionistProfile.foreignLanguage}"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label
+                                            class="form-label fw-bold small text-dark-emphasis">University/School</label>
+                                        <div class="form-control-plaintext bg-white px-2 rounded"
+                                            th:text="${receptionistProfile.university}"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small text-dark-emphasis">Experience</label>
+                                        <div class="form-control-plaintext bg-white px-2 rounded"><span
+                                                th:text="${receptionistProfile.yearOfExperience}"></span> years</div>
+                                    </div>
+                                    <div class="col-12 small text-muted fst-italic mt-2">
+                                        <i class="fas fa-info-circle"></i> This information is managed by the
+                                        administrator. Contact HR to update.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+
+</html>

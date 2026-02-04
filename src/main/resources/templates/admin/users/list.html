@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: main(~{::section})}">
+
+<head>
+    <title>HR Management</title>
+</head>
+
+<body>
+    <section>
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-check-circle me-2"></i><strong th:text="${successMessage}"></strong>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i><strong th:text="${errorMessage}"></strong>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold text-primary"><i class="fas fa-users-cog me-2"></i>Staff List</h2>
+            <a href="/admin/users/create" class="btn btn-success shadow-sm">
+                <i class="fas fa-user-plus me-2"></i>Add New Staff
+            </a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm border-start border-4 border-danger h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted text-uppercase mb-1">Administrators</h6>
+                        <h3 class="fw-bold text-danger mb-0" th:text="${adminCount}">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm border-start border-4 border-primary h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted text-uppercase mb-1">Doctors</h6>
+                        <h3 class="fw-bold text-primary mb-0" th:text="${doctorCount}">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm border-start border-4 border-warning h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted text-uppercase mb-1">Receptionists</h6>
+                        <h3 class="fw-bold text-warning mb-0" th:text="${receptionCount}">0</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <form action="/admin/users" method="get" class="d-flex gap-2 flex-wrap" style="max-width: 800px;">
+
+                        <select name="role" class="form-select shadow-sm" style="width: 160px;">
+                            <option value="" th:selected="${selectedRole == null}">-- Role --</option>
+                            <option value="DOCTOR"
+                                th:selected="${selectedRole != null and selectedRole.name() == 'DOCTOR'}">Doctor
+                            </option>
+                            <option value="RECEPTIONIST"
+                                th:selected="${selectedRole != null and selectedRole.name() == 'RECEPTIONIST'}">
+                                Receptionist
+                            </option>
+                            <option value="ADMIN"
+                                th:selected="${selectedRole != null and selectedRole.name() == 'ADMIN'}">Admin
+                            </option>
+                        </select>
+
+                        <select name="isActive" class="form-select shadow-sm" style="width: 160px;">
+                            <option value="" th:selected="${selectedStatus == null}">-- Status --</option>
+                            <option value="true" th:selected="${selectedStatus == true}">Active</option>
+                            <option value="false" th:selected="${selectedStatus == false}">Locked</option>
+                        </select>
+
+                        <div class="input-group" style="flex-grow: 1; min-width: 200px;">
+                            <input type="text" name="keyword" class="form-control shadow-sm"
+                                placeholder="Search name, email, phone..." th:value="${keyword}">
+                            <button class="btn btn-primary shadow-sm" type="submit"><i class="fas fa-search"></i>
+                                Search</button>
+                        </div>
+
+                        <a th:if="${(keyword != null && keyword != '') || selectedRole != null || selectedStatus != null}"
+                            href="/admin/users" class="btn btn-outline-secondary shadow-sm" title="Clear Filters">
+                            <i class="fas fa-sync-alt"></i>
+                        </a>
+                    </form>
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Staff</th>
+                                    <th>Role</th>
+                                    <th>Contact</th>
+                                    <th>Status</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="u : ${users}">
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center">
+                                            <img th:if="${u.avatar}" th:src="@{'/user-photos/' + ${u.avatar}}"
+                                                class="rounded-circle me-3 border shadow-sm object-fit-cover" width="50"
+                                                height="50">
+                                            <img th:unless="${u.avatar}" src="https://via.placeholder.com/50?text=U"
+                                                class="rounded-circle me-3 border shadow-sm object-fit-cover" width="50"
+                                                height="50">
+                                            <div>
+                                                <div class="fw-bold text-dark" th:text="${u.fullName}">Staff Name
+                                                </div>
+                                                <div class="small text-muted"><i class="far fa-envelope me-1"></i><span
+                                                        th:text="${u.email}"></span></div>
+                                                <div th:if="${u.citizenId}" class="text-muted small">
+                                                    <i class="far fa-id-card me-1"></i><span
+                                                        th:text="${u.citizenId}"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span th:if="${u.role.name() == 'ADMIN'}"
+                                            class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1 rounded-pill"><i
+                                                class="fas fa-user-shield me-1"></i>ADMIN</span>
+                                        <span th:if="${u.role.name() == 'DOCTOR'}"
+                                            class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill"><i
+                                                class="fas fa-user-md me-1"></i>DOCTOR</span>
+                                        <span th:if="${u.role.name() == 'RECEPTIONIST'}"
+                                            class="badge bg-warning-subtle text-dark border border-warning-subtle px-3 py-1 rounded-pill"><i
+                                                class="fas fa-concierge-bell me-1"></i>RECEPTIONIST</span>
+                                    </td>
+                                    <td>
+                                        <div th:if="${u.phoneNumber}" class="mb-1"><i
+                                                class="fas fa-phone-alt text-muted me-2"></i><span
+                                                th:text="${u.phoneNumber}"></span></div>
+                                    </td>
+                                    <td>
+                                        <span th:if="${u.isActive}"
+                                            class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">
+                                            <i class="fas fa-check-circle me-1"></i>Active
+                                        </span>
+                                        <span th:unless="${u.isActive}"
+                                            class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">
+                                            <i class="fas fa-lock me-1"></i>Locked
+                                        </span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <a th:href="@{'/admin/users/edit/' + ${u.userId}}"
+                                            class="btn btn-sm btn-outline-primary me-1" title="Chỉnh sửa"><i
+                                                class="fas fa-edit"></i></a>
+
+                                        <a th:unless="${u.role.name() == 'ADMIN'}"
+                                            th:href="@{'/admin/users/lock/' + ${u.userId}}" class="btn btn-sm"
+                                            th:classappend="${u.isActive} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                            th:title="${u.isActive} ? 'Lock account' : 'Unlock account'"
+                                            onclick="return confirm('Confirm changing account status?');">
+                                            <i class="fas" th:classappend="${u.isActive} ? 'fa-lock' : 'fa-unlock'"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+
+                                <tr th:if="${users.empty}">
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        <div class="mb-3"><i
+                                                class="fas fa-users-slash fa-3x text-secondary opacity-25"></i></div>
+                                        <h5>No staff found</h5>
+                                        <p class="small">Try changing filters or search keywords</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-white py-3" th:if="${users.totalPages > 1}">
+                    <nav>
+                        <ul class="pagination justify-content-center mb-0">
+                            <li class="page-item" th:classappend="${users.first} ? 'disabled'">
+                                <a class="page-link"
+                                    th:href="@{/admin/users(page=${users.number - 1}, keyword=${keyword}, role=${selectedRole}, isActive=${selectedStatus})}"><i
+                                        class="fas fa-chevron-left"></i></a>
+                            </li>
+
+                            <li class="page-item" th:each="i : ${#numbers.sequence(0, users.totalPages - 1)}"
+                                th:classappend="${i == users.number} ? 'active'">
+                                <a class="page-link" th:text="${i + 1}"
+                                    th:href="@{/admin/users(page=${i}, keyword=${keyword}, role=${selectedRole}, isActive=${selectedStatus})}">1</a>
+                            </li>
+
+                            <li class="page-item" th:classappend="${users.last} ? 'disabled'">
+                                <a class="page-link"
+                                    th:href="@{/admin/users(page=${users.number + 1}, keyword=${keyword}, role=${selectedRole}, isActive=${selectedStatus})}"><i
+                                        class="fas fa-chevron-right"></i></a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+    </section>
+</body>
+
+</html>

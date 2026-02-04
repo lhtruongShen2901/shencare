@@ -1,0 +1,75 @@
+<nav xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+    class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top" th:fragment="header">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/"><i class="fas fa-paw me-2"></i>PetCare Clinic</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link active fw-medium" href="/">Home</a></li>
+                <li class="nav-item"><a class="nav-link fw-medium" href="/about">About Us</a></li>
+                <li class="nav-item"><a class="nav-link fw-medium" href="/portal/dashboard">Services</a></li>
+
+                <!-- CUSTOMER SPECIFIC LINKS -->
+                <li class="nav-item" sec:authorize="hasAuthority('CUSTOMER')">
+                    <a class="nav-link fw-medium" href="/portal/my-pets">My Pets</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('CUSTOMER')">
+                    <a class="nav-link fw-medium" href="/portal/my-bookings">My Bookings</a>
+                </li>
+
+                <li class="nav-item"><a class="nav-link fw-medium" href="/contact">Contact</a></li>
+
+
+                <li class="nav-item" sec:authorize="!isAuthenticated()">
+                    <div class="d-flex gap-2">
+                        <a href="/login" class="btn btn-outline-light rounded-pill px-4 fw-bold">Login</a>
+                        <a href="/register" class="btn btn-light rounded-pill px-4 fw-bold">Register</a>
+                    </div>
+                </li>
+
+                <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                    <a class="nav-link dropdown-toggle text-light fw-bold" href="#" role="button"
+                        data-bs-toggle="dropdown">
+                        Hello, <span sec:authentication="name">User</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow">
+                        <!-- CUSTOMER MENU -->
+                        <div sec:authorize="hasAuthority('CUSTOMER')">
+                            <li><a class="dropdown-item" href="/profile"><i class="fas fa-id-card me-2"></i>My
+                                    Profile</a></li>
+                            <li><a class="dropdown-item" href="/portal/my-pets"><i class="fas fa-dog me-2"></i>My
+                                    Pets</a></li>
+                            <li><a class="dropdown-item" href="/portal/my-bookings"><i
+                                        class="fas fa-history me-2"></i>Appointment History</a></li>
+                        </div>
+
+                        <!-- STAFF MENU -->
+                        <li sec:authorize="hasAuthority('ADMIN')"><a class="dropdown-item" href="/admin/dashboard"><i
+                                    class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</a></li>
+                        <li sec:authorize="hasAuthority('DOCTOR')"><a class="dropdown-item" href="/doctor/dashboard"><i
+                                    class="fas fa-user-md me-2"></i>Doctor Dashboard</a></li>
+                        <li sec:authorize="hasAuthority('RECEPTIONIST')"><a class="dropdown-item"
+                                href="/receptionist/dashboard"><i class="fas fa-concierge-bell me-2"></i>Receptionist
+                                Dashboard</a></li>
+
+                        <!-- COMMON -->
+                        <li sec:authorize="!hasAuthority('CUSTOMER')"><a class="dropdown-item" href="/profile"><i
+                                    class="fas fa-user-circle me-2"></i>Profile</a></li>
+
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li>
+                            <form th:action="@{/logout}" method="post">
+                                <button class="dropdown-item text-danger" type="submit"><i
+                                        class="fas fa-sign-out-alt me-2"></i>Logout</button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: main(~{::section})}">
+    <head><title>Quản Lý Đưa Đón</title></head>
+    <body>
+        <section>
+            <h3 class="fw-bold text-primary mb-4"><i class="fas fa-truck-pickup me-2"></i>Điều Phối Xe Đưa Đón</h3>
+
+            <div class="row g-3">
+                <div class="col-12" th:each="task : ${tasks}">
+                    <div class="card shadow-sm border-0 mb-2" 
+                         th:classappend="${task.pickupStatus == 'PENDING'} ? 'border-start border-4 border-warning' : 'border-start border-4 border-success'">
+                        <div class="card-body d-flex flex-wrap align-items-center justify-content-between p-3">
+
+                            <div class="col-md-4">
+                                <h5 class="fw-bold text-dark mb-1" th:text="${task.customer.fullName}"></h5>
+                                <div class="text-danger small mb-1">
+                                    <i class="fas fa-map-marker-alt me-1"></i> <span th:text="${task.pickupAddress}"></span>
+                                </div>
+                                <div class="text-muted small">
+                                    <i class="far fa-clock me-1"></i> Hẹn lúc: <strong th:text="${task.startTime}"></strong> 
+                                    (<span th:text="${#temporals.format(task.bookingDate, 'dd/MM')}"></span>)
+                                </div>
+                            </div>
+
+                            <div class="col-md-3 text-center">
+                                <div th:if="${task.pickupStaff == null}">
+                                    <span class="badge bg-warning text-dark mb-2">Chưa có tài xế</span>
+
+                                    <form th:action="@{/receptionist/bookings/logistics/assign}" method="post" class="d-flex gap-1">
+                                        <input type="hidden" name="bookingId" th:value="${task.bookingId}">
+                                        <select name="staffId" class="form-select form-select-sm" required>
+                                            <option value="">-- Chọn NV --</option>
+                                            <option th:each="u : ${drivers}" th:value="${u.userId}" th:text="${u.fullName}"></option>
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-paper-plane"></i></button>
+                                    </form>
+                                </div>
+
+                                <div th:if="${task.pickupStaff != null}">
+                                    <div class="small text-muted mb-1">Tài xế:</div>
+                                    <img th:src="@{'/images/avatar-placeholder.png'}" class="rounded-circle border" width="30" height="30">
+                                    <span class="fw-bold text-primary ms-1" th:text="${task.pickupStaff.fullName}"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 text-end">
+                                <div th:if="${task.pickupStaff != null}">
+                                    <form th:action="@{/receptionist/bookings/logistics/update-status}" method="post" class="btn-group w-100 shadow-sm">
+                                        <input type="hidden" name="bookingId" th:value="${task.bookingId}">
+
+                                        <button type="submit" name="status" value="ASSIGNED" 
+                                                class="btn btn-outline-secondary btn-sm"
+                                                th:classappend="${task.pickupStatus == 'ASSIGNED'} ? 'active' : ''">
+                                            Chờ đi
+                                        </button>
+
+                                        <button type="submit" name="status" value="ON_THE_WAY" 
+                                                class="btn btn-outline-warning btn-sm"
+                                                th:classappend="${task.pickupStatus == 'ON_THE_WAY'} ? 'active' : ''">
+                                            Đang đi
+                                        </button>
+
+                                        <button type="submit" name="status" value="PICKED_UP" 
+                                                class="btn btn-outline-success btn-sm"
+                                                th:classappend="${task.pickupStatus == 'PICKED_UP'} ? 'active' : ''">
+                                            Đã đón
+                                        </button>
+                                    </form>
+                                    <div class="small text-muted mt-1 fst-italic">
+                                        Trạng thái: <span th:text="${task.pickupStatus}"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(tasks)}" class="alert alert-info text-center">
+                    Hiện không có yêu cầu đưa đón nào.
+                </div>
+            </div>
+        </section>
+    </body>
+</html>

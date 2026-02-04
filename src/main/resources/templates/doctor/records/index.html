@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: main(~{::section})}">
+
+<head>
+    <title>Electronic Medical Records</title>
+</head>
+
+<body>
+    <section>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold text-dark mb-0"><i class="fas fa-file-medical me-2"></i>Medical Record Lookup</h2>
+                <p class="text-muted small">Search and access digital health records for pets.</p>
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="card shadow-sm border-0 mb-4 bg-light">
+            <div class="card-body">
+                <form action="/doctor/records" method="get" class="row g-2 align-items-center">
+                    <div class="col-md-3">
+                        <select class="form-select form-select-lg" name="species">
+                            <option value="ALL" th:selected="${species == 'ALL' or species == null}">All Species
+                            </option>
+                            <option value="Dog" th:selected="${species == 'Dog'}">Dog</option>
+                            <option value="Cat" th:selected="${species == 'Cat'}">Cat</option>
+                        </select>
+                    </div>
+                    <div class="col-md-7">
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-white border-end-0 text-primary"><i
+                                    class="fas fa-search"></i></span>
+                            <input type="text" name="keyword" class="form-control border-start-0 ps-0"
+                                placeholder="Enter pet name, owner name or phone number..." th:value="${keyword}"
+                                autofocus>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm">Search</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results Table -->
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-primary text-white">
+                            <tr>
+                                <th class="ps-4 py-3">Pet Info</th>
+                                <th class="py-3">Owner</th>
+                                <th class="py-3">Details</th>
+                                <th class="py-3">Last Visit</th>
+                                <th class="text-center py-3">History</th>
+                                <th class="text-end pe-4 py-3">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="pet : ${pets}">
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <img th:src="${pet.avatarUrl != null ? '/pet-photos/' + pet.avatarUrl : 'https://placehold.co/60x60?text=' + pet.petName}"
+                                            class="rounded-circle border me-3" width="50" height="50"
+                                            style="object-fit: cover;">
+                                        <div>
+                                            <div class="fw-bold text-dark" th:text="${pet.petName}">Mimi</div>
+                                            <div class="small text-muted">
+                                                <span class="badge bg-light text-dark border me-1"
+                                                    th:text="${pet.species}">Dog</span>
+                                                <span th:text="${pet.breed}">Golden</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold" th:text="${pet.customer.fullName}">Nguyen Van A</div>
+                                    <div class="small text-muted"><i
+                                            class="fas fa-phone-alt me-1"></i>[[${pet.customer.phoneNumber}]]</div>
+                                </td>
+                                <td>
+                                    <div class="small">
+                                        <span class="d-block"><i class="fas fa-venus-mars me-1 width-20"></i>
+                                            [[${pet.sex == 'M' ? 'Male' : 'Female'}]]</span>
+                                        <span class="d-block"><i class="fas fa-birthday-cake me-1 width-20"></i>
+                                            [[${pet.ageInMonths}]] months</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div th:if="${latestVisits.get(pet.petId) != null}"
+                                        class="text-secondary fw-bold small">
+                                        <i class="far fa-calendar-check me-1"></i>
+                                        <span
+                                            th:text="${#temporals.format(latestVisits.get(pet.petId), 'dd/MM/yyyy HH:mm')}"></span>
+                                    </div>
+                                    <div th:unless="${latestVisits.get(pet.petId) != null}"
+                                        class="small text-muted fst-italic">
+                                        No visits yet
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <div
+                                        class="badge bg-info bg-opacity-10 text-info border border-info rounded-pill px-3">
+                                        <i class="fas fa-history me-1"></i> History
+                                    </div>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a th:href="@{'/doctor/records/' + ${pet.petId}}"
+                                        class="btn btn-sm btn-outline-primary fw-bold shadow-sm">
+                                        View History <i class="fas fa-chevron-right ms-1"></i>
+                                    </a>
+                                </td>
+                            </tr>
+
+                            <!-- Empty State -->
+                            <tr th:if="${pets.empty}">
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <i class="fas fa-search fa-2x mb-3 opacity-50"></i>
+                                    <p class="mb-0">No matching pets found.</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination (Simplified) -->
+        <div class="d-flex justify-content-center mt-4" th:if="${pets.totalPages > 1}">
+            <nav>
+                <ul class="pagination">
+                    <li class="page-item" th:classappend="${pets.first} ? 'disabled'">
+                        <a class="page-link"
+                            th:href="@{/doctor/records(page=${pets.number - 1}, keyword=${keyword})}">Previous</a>
+                    </li>
+                    <li class="page-item disabled"><a class="page-link">Page [[${pets.number + 1}]]</a></li>
+                    <li class="page-item" th:classappend="${pets.last} ? 'disabled'">
+                        <a class="page-link"
+                            th:href="@{/doctor/records(page=${pets.number + 1}, keyword=${keyword})}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </section>
+</body>
+
+</html>

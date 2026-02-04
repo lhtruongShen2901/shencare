@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: main(~{::section})}">
+
+<head>
+    <title>Edit Booking - PetCare</title>
+</head>
+
+<body>
+    <section>
+        <style>
+            .address-group {
+                background-color: #f8f9fa;
+                border: 1px solid #dee2e6;
+                border-radius: 8px;
+                padding: 15px;
+                margin-bottom: 10px;
+            }
+
+            .address-preview {
+                font-size: 0.85rem;
+                color: #198754;
+                font-style: italic;
+                margin-top: 5px;
+                display: block;
+                font-weight: 600;
+            }
+
+            .pet-avatar-preview {
+                width: 60px;
+                height: 60px;
+                object-fit: cover;
+                border-radius: 50%;
+                border: 2px solid #dee2e6;
+            }
+
+            .user-avatar-small {
+                width: 32px;
+                height: 32px;
+                object-fit: cover;
+                border-radius: 50%;
+                border: 1px solid #dee2e6;
+            }
+        </style>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold text-primary mb-1"><i class="fas fa-edit me-2"></i>Edit Booking #<span
+                        th:text="${bookingDto.bookingId}"></span></h3>
+                <span class="badge bg-secondary" th:text="${bookingDto.status}"></span>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <!-- Avatar requested by user -->
+                <div th:if="${currentUser != null}"
+                    class="d-flex align-items-center gap-2 bg-white px-3 py-1 rounded-pill shadow-sm border">
+                    <img th:src="${currentUser.avatar != null ? currentUser.avatar : 'https://via.placeholder.com/32'}"
+                        class="user-avatar-small" alt="User Avatar">
+                    <small class="fw-bold text-secondary" th:text="${currentUser.fullName}"></small>
+                </div>
+
+                <a th:href="@{/receptionist/bookings/list}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to List
+                </a>
+            </div>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger shadow-sm border-start border-5 border-danger">
+            <i class="fas fa-exclamation-circle me-2"></i><strong th:text="${errorMessage}"></strong>
+        </div>
+
+        <form th:action="@{/receptionist/bookings/update}" method="post" th:object="${bookingDto}" id="bookingForm"
+            onsubmit="return validateForm()">
+
+            <input type="hidden" th:field="*{bookingId}">
+            <input type="hidden" th:field="*{customerId}">
+            <input type="hidden" th:field="*{status}">
+            <input type="hidden" id="finalPickupAddress" th:field="*{pickupAddress}">
+            <input type="hidden" id="finalDropoffAddress" th:field="*{dropoffAddress}">
+
+            <div class="row">
+                <!-- LEft Column: Customer & Pet -->
+                <div class="col-lg-4">
+                    <!-- Customer Card -->
+                    <div class="card shadow-sm border-0 mb-4">
+                        <div class="card-header bg-secondary text-white fw-bold">
+                            <i class="fas fa-user me-2"></i>1. Customer (Read-Only)
+                        </div>
+                        <div class="card-body bg-light">
+                            <div class="mb-3">
+                                <label class="fw-bold">Phone Number</label>
+                                <input type="text" th:field="*{customerPhone}" class="form-control" readonly
+                                    style="background-color: #e9ecef;">
+                            </div>
+                            <div class="mb-3">
+                                <label>Full Name</label>
+                                <input type="text" th:field="*{customerFullName}" class="form-control" readonly
+                                    style="background-color: #e9ecef;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pet Card -->
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-info text-white fw-bold"><i class="fas fa-paw me-2"></i>2. Pet
+                            Information</div>
+                        <div class="card-body bg-light">
+                            <label class="fw-bold mb-2">Select Pet to Examine:</label>
+                            <div class="d-flex align-items-center">
+                                <img id="petPreviewImg" src="https://placehold.co/60x60?text=Pet"
+                                    class="pet-avatar-preview me-3">
+                                <select id="petSelect" th:field="*{petId}" class="form-select"
+                                    onchange="updatePetPreview()">
+                                    <option th:each="p : ${pets}" th:value="${p.petId}"
+                                        th:data-img="${p.avatarUrl != null ? '/pet-photos/' + p.avatarUrl : null}"
+                                        th:data-breed="${p.breed}" th:data-sex="${p.sex}"
+                                        th:data-weight="${p.currentWeight}" th:data-color="${p.color}"
+                                        th:data-age="${p.ageInMonths}" th:data-sterilized="${p.isSterilized}"
+                                        th:text="${p.petName + ' (' + p.species + ')'}">
+                                    </option>
+                                </select>
+                                <button type="button" id="btnPetInfo" class="btn btn-outline-info ms-2"
+                                    onclick="showPetInfo()">
+                                    <i class="fas fa-info-circle"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Schedule & Logistics -->
+                <div class="col-lg-8">
+                    <div class="card shadow-lg border-0 h-100">
+                        <div class="card-header bg-primary text-white py-3 fw-bold">
+                            <i class="fas fa-clock me-2"></i>3. Schedule & Logistics
+                        </div>
+                        <div class="card-body p-4">
+
+                            <!-- Schedule Form -->
+                            <div class="row g-3 mb-4 border-bottom pb-4">
+                                <div class="col-md-4">
+                                    <label class="fw-bold">Service <span class="text-danger">*</span></label>
+                                    <select id="serviceSelect" th:field="*{serviceId}" class="form-select shadow-sm"
+                                        required onchange="loadSmartSchedule()">
+                                        <option th:each="s:${services}" th:value="${s.serviceId}"
+                                            th:text="${s.serviceName}" th:data-duration="${s.durationMinutes}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="fw-bold">Doctor <span class="text-danger">*</span></label>
+                                    <select id="doctorSelect" th:field="*{doctorId}" class="form-select shadow-sm"
+                                        required onchange="loadSmartSchedule()">
+                                        <option th:each="d:${doctors}" th:value="${d.userId}" th:text="${d.fullName}">
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="fw-bold">Date <span class="text-danger">*</span></label>
+                                    <input type="date" id="bookingDate" th:field="*{bookingDate}"
+                                        class="form-control shadow-sm" required onchange="loadSmartSchedule()">
+                                </div>
+                            </div>
+
+                            <!-- Smart Schedule Dashboard -->
+                            <div class="row g-0 border rounded overflow-hidden mb-4" id="scheduleDashboard"
+                                style="display:none;">
+                                <div class="col-md-5 bg-light border-end p-3">
+                                    <h6 class="fw-bold text-secondary mb-3"><i class="fas fa-list-ul"></i> Busy Slots:
+                                    </h6>
+                                    <div id="busySlotsContainer" class="list-group list-group-flush small"
+                                        style="max-height: 200px; overflow-y: auto;"></div>
+                                </div>
+                                <div class="col-md-7 p-3 bg-white">
+                                    <h6 class="fw-bold text-success mb-3"><i class="fas fa-check-circle"></i> Available
+                                        Slots:</h6>
+                                    <div id="freeSlotsContainer" class="d-flex flex-wrap gap-2"></div>
+                                    <hr class="my-2">
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text">Manual Time:</span>
+                                        <input type="time" id="startTime" th:field="*{startTime}" class="form-control"
+                                            required onchange="checkManualTime()">
+                                    </div>
+                                    <div id="endTimePreview" class="form-text text-primary fw-bold mt-1"></div>
+                                </div>
+                            </div>
+
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="isEmergency"
+                                    th:field="*{isEmergency}">
+                                <label class="form-check-label text-danger fw-bold" for="isEmergency">EMERGENCY
+                                    CASE</label>
+                            </div>
+
+                            <h5 class="fw-bold text-secondary border-top pt-3 mb-3"><i
+                                    class="fas fa-truck-pickup me-2"></i>Logistics Service</h5>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" id="isPickupRequired"
+                                            th:field="*{isPickupRequired}" onchange="toggleLogistics()">
+                                        <label class="form-check-label fw-bold" for="isPickupRequired">Pickup
+                                            Pet</label>
+                                    </div>
+                                    <div id="pickupContainer" class="collapse">
+                                        <div class="address-group address-selector" data-target="pickup">
+                                            <div class="row g-2 mb-2">
+                                                <div class="col-6">
+                                                    <select class="form-select form-select-sm district-select"
+                                                        onchange="loadWards(this)">
+                                                        <option value="">District</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-6">
+                                                    <select class="form-select form-select-sm ward-select"
+                                                        onchange="updateFullAddress('pickup')">
+                                                        <option value="">Ward</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <input type="text" class="form-control form-control-sm street-input"
+                                                placeholder="House No, Street..." oninput="updateFullAddress('pickup')">
+                                            <span id="pickupPreview" class="address-preview"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" id="isDropoffRequired"
+                                            th:field="*{isDropoffRequired}" onchange="toggleLogistics()">
+                                        <label class="form-check-label fw-bold" for="isDropoffRequired">Drop-off
+                                            Pet</label>
+                                    </div>
+                                    <div id="dropoffContainer" class="collapse">
+                                        <div class="address-group address-selector" data-target="dropoff">
+                                            <div class="row g-2 mb-2">
+                                                <div class="col-6">
+                                                    <select class="form-select form-select-sm district-select"
+                                                        onchange="loadWards(this)">
+                                                        <option value="">District</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-6">
+                                                    <select class="form-select form-select-sm ward-select"
+                                                        onchange="updateFullAddress('dropoff')">
+                                                        <option value="">Ward</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <input type="text" class="form-control form-control-sm street-input"
+                                                placeholder="House No, Street..."
+                                                oninput="updateFullAddress('dropoff')">
+                                            <span id="dropoffPreview" class="address-preview"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-4 mt-3">
+                                <label class="fw-bold">Medical Notes</label>
+                                <textarea th:field="*{note}" class="form-control" rows="2"></textarea>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-sm">
+                                    <i class="fas fa-save me-2"></i> Save Changes
+                                </button>
+                                <a th:href="@{/receptionist/bookings/list}"
+                                    class="btn btn-secondary w-100 py-3 fw-bold shadow-sm">
+                                    Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Pet Info Modal (Directly included inside section) -->
+        <div class="modal fade" id="petInfoModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-info text-white">
+                        <h5 class="modal-title fw-bold"><i class="fas fa-paw me-2"></i>Pet Details</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <img id="modalPetImg" src="" class="rounded-circle mb-3 border border-3 border-info"
+                            style="width: 120px; height: 120px; object-fit: cover;">
+                        <h4 id="modalPetName" class="fw-bold text-primary mb-1"></h4>
+                        <p id="modalPetSpecies" class="text-muted fst-italic mb-3"></p>
+                        <div class="row text-start px-3">
+                            <div class="col-6 mb-2">Breed: <span id="modalPetBreed" class="pet-info-value"></span></div>
+                            <div class="col-6 mb-2">Sex: <span id="modalPetSex" class="pet-info-value"></span></div>
+                            <div class="col-6 mb-2">Weight: <span id="modalPetWeight" class="pet-info-value"></span> kg
+                            </div>
+                            <div class="col-6 mb-2">Color: <span id="modalPetColor" class="pet-info-value"></span></div>
+                            <div class="col-6 mb-2">Age: <span id="modalPetAge" class="pet-info-value"></span> months
+                            </div>
+                            <div class="col-6 mb-2">Sterilized: <span id="modalPetSterilized"
+                                    class="pet-info-value"></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script th:inline="javascript">
+            // --- 1. GEO DATA & COMMON UTILS ---
+            const canThoData = {
+                "Ninh Kiều": ["Tân An", "An Cư", "An Hòa", "Thới Bình", "An Nghiệp", "An Phú", "Hưng Lợi", "An Khánh", "Xuân Khánh", "Cái Khế", "An Bình"],
+                "Bình Thủy": ["Bình Thủy", "Trà An", "Trà Nóc", "Thới An Đông", "Cô Bắc", "Long Tuyền", "Long Hòa", "Bùi Hữu Nghĩa"],
+                "Cái Răng": ["Lê Bình", "Thường Thạnh", "Phú Thứ", "Tân Phú", "Ba Láng", "Hưng Phú", "Hưng Thạnh"],
+                "Phong Điền": ["Thị trấn Phong Điền", "Mỹ Khánh", "Giai Xuân", "Nhơn Ái", "Nhơn Nghĩa", "Tân Thới", "Trường Long"],
+                "Ô Môn": ["Châu Văn Liêm", "Thới Hòa", "Thới Long", "Long Hưng", "Thới An", "Phước Thới", "Trường Lạc"]
+            };
+
+            function initAddressSelectors() {
+                document.querySelectorAll('.address-selector').forEach(sel => {
+                    const districtSelect = sel.querySelector('.district-select');
+                    for (let district in canThoData) {
+                        districtSelect.add(new Option(district, district));
+                    }
+                });
+            }
+
+            function loadWards(districtSelect, selectedWard = null) {
+                const selectorDiv = districtSelect.closest('.address-selector');
+                const wardSelect = selectorDiv.querySelector('.ward-select');
+                const type = selectorDiv.dataset.target;
+                const district = districtSelect.value;
+                wardSelect.innerHTML = '<option value="">Ward</option>';
+                if (district && canThoData[district]) {
+                    canThoData[district].forEach(w => { wardSelect.add(new Option(w, w)); });
+                }
+                if (selectedWard) wardSelect.value = selectedWard;
+                updateFullAddress(type);
+            }
+
+            function updateFullAddress(type) {
+                const selectorDiv = document.querySelector(`.address-selector[data-target="${type}"]`);
+                const dist = selectorDiv.querySelector('.district-select').value;
+                const ward = selectorDiv.querySelector('.ward-select').value;
+                const street = selectorDiv.querySelector('.street-input').value.trim();
+                const hiddenInput = document.getElementById(type === 'pickup' ? 'finalPickupAddress' : 'finalDropoffAddress');
+                const preview = document.getElementById(type + 'Preview');
+
+                if (dist && ward && street) {
+                    const fullStr = `${street}, Phường ${ward}, Quận ${dist}, Cần Thơ`;
+                    hiddenInput.value = fullStr;
+                    preview.textContent = "✅ " + fullStr;
+                    preview.className = 'address-preview text-success';
+                } else {
+                    hiddenInput.value = "";
+                    preview.textContent = "Please complete address.";
+                    preview.className = 'address-preview text-danger';
+                }
+            }
+
+            // --- 2. ADDRESS PARSING LOGIC (CRITICAL FOR EDIT) ---
+            function parseAddressToUI(type, fullAddress) {
+                if (!fullAddress) return;
+                console.log(`Parsing ${type}: ${fullAddress}`);
+
+                // Logic: "123 Street, Phone Ward, District, Can Tho"
+                // Split by comma
+                const parts = fullAddress.split(',').map(s => s.trim());
+
+                let detectedDistrict = "";
+                let districtIndex = -1;
+
+                // Find District
+                for (let i = 0; i < parts.length; i++) {
+                    // Remove prefixes if present to match key
+                    let part = parts[i].replace("Quận", "").replace("Huyện", "").trim();
+                    if (canThoData[part]) {
+                        detectedDistrict = part;
+                        districtIndex = i;
+                        break;
+                    }
+                }
+
+                if (detectedDistrict && districtIndex > 0) {
+                    const selectorDiv = document.querySelector(`.address-selector[data-target="${type}"]`);
+                    const distSelect = selectorDiv.querySelector('.district-select');
+                    const wardSelect = selectorDiv.querySelector('.ward-select');
+                    const streetInput = selectorDiv.querySelector('.street-input');
+
+                    // Set District
+                    distSelect.value = detectedDistrict;
+
+                    // Get Ward (part before district)
+                    let rawWard = parts[districtIndex - 1];
+                    let detectedWard = rawWard.replace("Phường", "").replace("Xã", "").trim();
+
+                    // Load Wards and Set Ward
+                    loadWards(distSelect, detectedWard);
+
+                    // Get Street (everything before ward)
+                    let detectedStreet = parts.slice(0, districtIndex - 1).join(", ").trim();
+                    streetInput.value = detectedStreet;
+
+                    // Update hidden field validation
+                    updateFullAddress(type);
+                } else {
+                    // Fallback
+                    const selectorDiv = document.querySelector(`.address-selector[data-target="${type}"]`);
+                    selectorDiv.querySelector('.street-input').value = fullAddress;
+                }
+            }
+
+            // --- 3. TOGGLE & INIT ---
+            function toggleLogistics() {
+                const isPickup = document.getElementById('isPickupRequired').checked;
+                const isDropoff = document.getElementById('isDropoffRequired').checked;
+                const pCon = document.getElementById('pickupContainer');
+                const dCon = document.getElementById('dropoffContainer');
+
+                if (isPickup) pCon.classList.add('show'); else pCon.classList.remove('show');
+                if (isDropoff) dCon.classList.add('show'); else dCon.classList.remove('show');
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                initAddressSelectors();
+                toggleLogistics();
+                updatePetPreview();
+                loadSmartSchedule(); // Init schedule view for current booking
+
+                // Parse saved addresses
+                const savedPickup = document.getElementById('finalPickupAddress').value;
+                if (document.getElementById('isPickupRequired').checked && savedPickup) {
+                    parseAddressToUI('pickup', savedPickup);
+                }
+
+                const savedDropoff = document.getElementById('finalDropoffAddress').value;
+                if (document.getElementById('isDropoffRequired').checked && savedDropoff) {
+                    parseAddressToUI('dropoff', savedDropoff);
+                }
+            });
+
+            // --- 4. PET LOGIC ---
+            function updatePetPreview() {
+                const select = document.getElementById('petSelect');
+                const img = document.getElementById('petPreviewImg');
+                const btn = document.getElementById('btnPetInfo');
+                if (!select || !select.value) return;
+
+                const opt = select.options[select.selectedIndex];
+                const url = opt.getAttribute('data-img');
+                img.src = url ? url : 'https://placehold.co/60x60?text=' + encodeURIComponent(opt.text.split('(')[0]);
+            }
+
+            function showPetInfo() {
+                const select = document.getElementById('petSelect');
+                const opt = select.options[select.selectedIndex];
+                if (!opt || !opt.value) return;
+
+                document.getElementById('modalPetImg').src = document.getElementById('petPreviewImg').src;
+                document.getElementById('modalPetName').textContent = opt.text.split('(')[0].trim();
+                document.getElementById('modalPetSpecies').textContent = opt.text.match(/\((.*?)\)/)?.[1] || '';
+
+                // Fill details from data attributes
+                document.getElementById('modalPetBreed').textContent = opt.getAttribute('data-breed') || '--';
+                document.getElementById('modalPetSex').textContent = opt.getAttribute('data-sex') || '--';
+                document.getElementById('modalPetWeight').textContent = opt.getAttribute('data-weight') || '--';
+                document.getElementById('modalPetColor').textContent = opt.getAttribute('data-color') || '--';
+                document.getElementById('modalPetAge').textContent = opt.getAttribute('data-age') || '--';
+                document.getElementById('modalPetSterilized').textContent = opt.getAttribute('data-sterilized') === 'true' ? 'Yes' : 'No';
+
+                new bootstrap.Modal(document.getElementById('petInfoModal')).show();
+            }
+
+            // --- 5. SCHEDULE LOGIC (Simplified from Create) ---
+            let currentBusySlots = [];
+            function loadSmartSchedule() {
+                const doctorId = document.getElementById('doctorSelect').value;
+                const date = document.getElementById('bookingDate').value;
+                const serviceId = document.getElementById('serviceSelect').value;
+                const dashboard = document.getElementById('scheduleDashboard');
+                const busyContainer = document.getElementById('busySlotsContainer');
+                const freeContainer = document.getElementById('freeSlotsContainer');
+
+                if (!doctorId || !date || !serviceId) {
+                    dashboard.style.display = 'none';
+                    return;
+                }
+                dashboard.style.display = 'flex';
+                // Get Service Duration
+                const selectedOption = document.querySelector(`#serviceSelect option[value="${serviceId}"]`);
+                const duration = parseInt(selectedOption.getAttribute('data-duration') || 30);
+
+                // Fetch
+                fetch(`/receptionist/bookings/api/doctor-schedule?doctorId=${doctorId}&date=${date}&duration=${duration}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        // Busy
+                        busyContainer.innerHTML = '';
+                        currentBusySlots = data.busySlots;
+                        if (data.busySlots.length === 0) busyContainer.innerHTML = '<div class="text-success small">No busy slots.</div>';
+                        else {
+                            data.busySlots.forEach(slot => {
+                                busyContainer.innerHTML += `<div class="p-1 small border-bottom">${slot.start}-${slot.end} (${slot.status})</div>`;
+                            });
+                        }
+                        // Free
+                        freeContainer.innerHTML = '';
+                        data.freeSlots.forEach(time => {
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = 'btn btn-outline-success btn-sm mb-1 me-1';
+                            btn.textContent = time;
+                            btn.onclick = () => {
+                                document.getElementById('startTime').value = time + ":00";
+                                checkManualTime();
+                            };
+                            freeContainer.appendChild(btn);
+                        });
+                    });
+            }
+
+            function checkManualTime() {
+                const inputTime = document.getElementById('startTime').value;
+                if (!inputTime) return;
+                const serviceId = document.getElementById('serviceSelect').value;
+                const selectedOption = document.querySelector(`#serviceSelect option[value="${serviceId}"]`);
+                const duration = parseInt(selectedOption.getAttribute('data-duration') || 30);
+
+                let [h, m] = inputTime.split(':').map(Number);
+                let d = new Date(); d.setHours(h, m + duration);
+                let endStr = d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+                document.getElementById('endTimePreview').innerHTML = `Est. End: <b>${endStr}</b>`;
+            }
+
+            function validateForm() {
+                if (document.getElementById('isPickupRequired').checked && !document.getElementById('finalPickupAddress').value) {
+                    alert("Pickup Address incomplete!"); return false;
+                }
+                if (document.getElementById('isDropoffRequired').checked && !document.getElementById('finalDropoffAddress').value) {
+                    alert("Drop-off Address incomplete!"); return false;
+                }
+                return true;
+            }
+        </script>
+    </section>
+</body>
+
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: main(~{::section})}">
+
+<head>
+    <title>Edit Staff Profile</title>
+</head>
+
+<body>
+    <section>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold">Profile: <span class="text-primary" th:text="${user.fullName}"></span></h3>
+            <a href="/admin/users" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger shadow-sm">
+            <i class="fas fa-exclamation-circle me-2"></i><span th:text="${errorMessage}"></span>
+        </div>
+
+        <form th:action="@{'/admin/users/update/' + ${user.userId}}" method="post" enctype="multipart/form-data"
+            th:object="${userDto}">
+            <div class="row">
+
+                <div class="col-md-8">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-white fw-bold py-3 text-primary">
+                            <i class="fas fa-user-edit me-2"></i>Account Information
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Full Name <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{fullName}" class="form-control" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Citizen ID / ID Card <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{citizenId}" class="form-control" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Phone Number <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{phoneNumber}" class="form-control" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Email (Read-only)</label>
+                                    <input type="text" class="form-control bg-light" th:field="*{email}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Role</label>
+                                    <input type="text" class="form-control bg-light fw-bold" th:field="*{role}"
+                                        readonly>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">New Password</label>
+                                    <input type="password" th:field="*{password}" class="form-control"
+                                        placeholder="Leave blank to keep current">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm mb-4 bg-primary-subtle" th:if="${user.role.name() == 'DOCTOR'}">
+                        <div class="card-header bg-primary text-white fw-bold py-3">
+                            <i class="fas fa-user-md me-2"></i>Veterinarian Profile
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Practice License No.</label>
+                                    <input type="text" th:field="*{licenseNumber}" class="form-control">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Specialization</label>
+                                    <input type="text" th:field="*{specialization}" class="form-control">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">University</label>
+                                    <input type="text" th:field="*{university}" class="form-control">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-bold">Degree</label>
+                                    <select th:field="*{degree}" class="form-select">
+                                        <option value="DVM">DVM</option>
+                                        <option value="BVM">BVM</option>
+                                        <option value="PhD">PhD</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-bold">Experience (Years)</label>
+                                    <input type="number" th:field="*{yearOfExperience}" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm mb-4 bg-warning-subtle" th:if="${user.role.name() == 'RECEPTIONIST'}">
+                        <div class="card-header bg-warning text-dark fw-bold py-3">
+                            <i class="fas fa-concierge-bell me-2"></i>Receptionist Profile
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">Education Level</label>
+                                    <select th:field="*{receptionDegree}" class="form-select">
+                                        <option value="University">University</option>
+                                        <option value="College">College</option>
+                                        <option value="Intermediate">Intermediate</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label fw-bold">Graduated From</label>
+                                    <input type="text" th:field="*{receptionUniversity}" class="form-control">
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label fw-bold">Foreign Languages</label>
+                                    <input type="text" th:field="*{foreignLanguage}" class="form-control">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">Experience (Years)</label>
+                                    <input type="number" th:field="*{receptionExp}" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-body text-center">
+                            <div class="mb-3 position-relative d-inline-block">
+                                <img id="avatarPreview" th:if="${user.avatar}"
+                                    th:src="@{'/user-photos/' + ${user.avatar}}" class="rounded-circle border shadow-sm"
+                                    width="120" height="120" style="object-fit: cover;">
+                                <img id="avatarPreview" th:unless="${user.avatar}" src="https://via.placeholder.com/120"
+                                    class="rounded-circle border shadow-sm" width="120" height="120"
+                                    style="object-fit: cover;">
+
+                                <label class="btn btn-sm btn-primary position-absolute bottom-0 end-0 rounded-circle"
+                                    style="width: 32px; height: 32px; padding: 4px; cursor: pointer;">
+                                    <i class="fas fa-camera"></i>
+                                    <input type="file" name="avatarFile" accept="image/*" hidden
+                                        onchange="previewImage(event)">
+                                </label>
+                            </div>
+                            <h5 th:text="${user.fullName}" class="fw-bold mb-1"></h5>
+                            <span class="badge bg-secondary mb-3" th:text="${user.role}"></span>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Save
+                                    Changes</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-info text-white fw-bold py-2"><i
+                                class="fas fa-history me-2"></i>Audit Log</div>
+                        <div class="card-body p-0" style="max-height: 300px; overflow-y: auto;">
+                            <ul class="list-group list-group-flush small">
+                                <li class="list-group-item" th:each="log : ${logs}">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <strong
+                                            th:text="${#temporals.format(log.changedAt, 'dd/MM/yyyy HH:mm')}">Date</strong>
+                                        <span class="badge bg-light text-dark border"
+                                            th:text="${log.changedBy}">Admin</span>
+                                    </div>
+                                    <div class="text-muted mt-1" th:text="${log.description}">Action details...</div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <script>
+            function previewImage(event) {
+                var reader = new FileReader();
+                reader.onload = function () {
+                    var output = document.getElementById('avatarPreview');
+                    output.src = reader.result;
+                };
+                if (event.target.files[0]) {
+                    reader.readAsDataURL(event.target.files[0]);
+                }
+            }
+        </script>
+    </section>
+</body>
+
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: main(~{::content})}">
+<!-- Forced Update for Cache Clearing -->
+
+<head>
+    <title>Doctor Dashboard</title>
+</head>
+
+<body>
+
+    <div th:fragment="content">
+        <style>
+            :root {
+                --bs-body-bg: #f8fbff;
+                /* Pastel Blue Tint */
+                --primary-pastel: #e3f2fd;
+                --secondary-pastel: #f3e5f5;
+                --success-pastel: #e8f5e9;
+                --danger-pastel: #ffebee;
+                --warning-pastel: #fffde7;
+                --teal-pastel: #e0f2f1;
+                --teal: #009688;
+            }
+
+            .main-content {
+                background-color: var(--bs-body-bg);
+            }
+
+            .card-appointment {
+                border: none;
+                border-radius: 1rem;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+                transition: transform 0.2s, box-shadow 0.2s;
+                background: white;
+                overflow: hidden;
+            }
+
+            .card-appointment:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            }
+
+            .status-strip {
+                width: 6px;
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                left: 0;
+            }
+
+            .avatar-box {
+                width: 80px;
+                height: 80px;
+                border-radius: 1rem;
+                overflow: hidden;
+                background-color: #f1f5f9;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: 2px solid white;
+                box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            }
+
+            .avatar-box img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .badge-pill {
+                padding: 0.5em 1em;
+                border-radius: 2rem;
+                font-weight: 700;
+                font-size: 0.75rem;
+                letter-spacing: 0.5px;
+            }
+
+            .btn-action {
+                border-radius: 0.8rem;
+                font-weight: 700;
+                padding: 12px 24px;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                font-size: 0.9rem;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                transition: all 0.2s;
+            }
+
+            .btn-action:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            }
+
+            /* Status Colors */
+            .color-checked-in {
+                background-color: #20c997;
+                color: white;
+            }
+
+            .bg-teal {
+                background-color: #20c997 !important;
+            }
+
+            .text-teal {
+                color: #20c997 !important;
+            }
+
+            .date-navigator {
+                background: white;
+                border-radius: 1rem;
+                padding: 0.5rem;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+                display: inline-flex;
+                align-items: center;
+            }
+
+            .date-input {
+                border: none;
+                background: transparent;
+                font-weight: 700;
+                color: #495057;
+                text-align: center;
+                width: 140px;
+            }
+
+            .date-input:focus {
+                outline: none;
+            }
+        </style>
+
+        <div class="container-fluid py-4">
+            <!-- HEADER SECTION -->
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-end mb-5 gap-3">
+                <div>
+                    <h2 class="fw-bold mb-1" style="color: #2c3e50;">
+                        <i class="fas fa-calendar-check me-2 text-primary"></i>Appointments
+                        <span class="badge bg-primary rounded-pill ms-2 align-middle" style="font-size: 0.6em;"
+                            th:text="${waitingList.size()}">0</span>
+                    </h2>
+                    <div th:if="${isToday}" class="text-muted small ms-1">Today's Patient List</div>
+                    <div th:unless="${isToday}" class="text-warning fw-bold small ms-1">
+                        <i class="fas fa-history me-1"></i>Viewing history for [[${#temporals.format(currentDate,
+                        'dd/MM/yyyy')}]]
+                    </div>
+                </div>
+
+                <!-- DATE NAVIGATOR -->
+                <div class="date-navigator">
+                    <a th:href="@{/doctor/dashboard(date=${prevDate})}" class="btn btn-light rounded-circle btn-sm"
+                        title="Previous Day">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+
+                    <form action="/doctor/dashboard" method="get" class="mx-2 mb-0">
+                        <input type="date" name="date" th:value="${currentDate}" class="date-input"
+                            onchange="this.form.submit()">
+                    </form>
+
+                    <a th:href="@{/doctor/dashboard(date=${nextDate})}" class="btn btn-light rounded-circle btn-sm"
+                        title="Next Day">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+
+                    <a th:unless="${isToday}" href="/doctor/dashboard"
+                        class="btn btn-primary btn-sm rounded-pill ms-2 px-3 fw-bold">
+                        Today
+                    </a>
+                </div>
+            </div>
+
+            <!-- EMPTY STATE -->
+            <div th:if="${waitingList.empty}"
+                class="text-center py-5 bg-white rounded-4 shadow-sm border border-dashed">
+                <div class="mb-3">
+                    <i class="fas fa-mug-hot text-secondary" style="font-size: 4rem; opacity: 0.3;"></i>
+                </div>
+                <h4 class="text-muted fw-bold">No Appointments</h4>
+                <p class="text-secondary small">Enjoy a cup of coffee while you wait!</p>
+                <a th:unless="${isToday}" href="/doctor/dashboard" class="btn btn-outline-primary rounded-pill mt-3">
+                    Return to Today
+                </a>
+            </div>
+
+            <!-- APPOINTMENT LIST -->
+            <div class="row g-4">
+                <div class="col-12 col-xl-10 mx-auto" th:each="b : ${waitingList}">
+                    <div class="card card-appointment position-relative h-100">
+                        <!-- Color Strip based on Status -->
+                        <div class="status-strip"
+                            th:classappend="${b.status == 'CHECKED_IN' ? 'bg-teal' : (b.isEmergency ? 'bg-danger' : (b.status == 'WAITING_PAYMENT' ? 'bg-warning' : (b.status == 'COMPLETED' ? 'bg-success' : 'bg-primary')))}">
+                        </div>
+
+                        <div class="card-body p-4">
+                            <div class="d-flex flex-column flex-md-row align-items-center gap-4">
+
+                                <!-- PET INFO & AVATAR -->
+                                <div class="position-relative">
+                                    <div class="avatar-box">
+                                        <img th:if="${b.pet.avatarUrl}" th:src="@{'/pet-photos/' + ${b.pet.avatarUrl}}">
+                                        <i th:unless="${b.pet.avatarUrl}" class="fas fa-paw text-black-50 fa-2x"></i>
+                                    </div>
+                                    <div th:if="${b.isEmergency}"
+                                        class="position-absolute top-0 start-0 translate-middle badge bg-danger rounded-pill shadow-sm">
+                                        <i class="fas fa-bolt me-1"></i>EMERGENCY
+                                    </div>
+                                    <div th:if="${b.status == 'CHECKED_IN'}"
+                                        class="position-absolute bottom-0 end-0 translate-middle-x badge bg-teal rounded-pill shadow-sm">
+                                        <i class="fas fa-check-circle me-1"></i>CHECKED IN
+                                    </div>
+                                </div>
+
+                                <!-- DETAILS -->
+                                <div class="flex-grow-1 text-center text-md-start">
+                                    <h4 class="fw-bold mb-1">
+                                        [[${b.pet.petName}]]
+                                        <small class="text-muted fw-normal fs-6">([[${b.pet.species}]])</small>
+                                    </h4>
+
+                                    <div
+                                        class="d-flex flex-wrap justify-content-center justify-content-md-start gap-3 text-secondary small mb-3">
+                                        <span><i class="fas fa-user me-1"></i>[[${b.customer.fullName}]]</span>
+                                        <span class="text-primary fw-bold"><i
+                                                class="far fa-clock me-1"></i>[[${b.startTime}]]</span>
+                                    </div>
+
+                                    <div class="bg-light rounded-3 p-3 border border-light">
+                                        <i class="fas fa-notes-medical text-muted me-2"></i>
+                                        <span class="fst-italic text-dark">
+                                            Note: "[[${b.note != null && !#strings.isEmpty(b.note) ? b.note : 'Regular
+                                            Checkup'}]]"
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- ACTION BUTTONS -->
+                                <div class="text-nowrap">
+                                    <!-- STATUS: CHECKED_IN or BOOKED -> EXAMINE -->
+                                    <a th:if="${b.status != 'WAITING_PAYMENT' and b.status != 'COMPLETED'}"
+                                        th:href="@{/doctor/examine/{id}(id=${b.bookingId})}"
+                                        class="btn btn-action text-white"
+                                        th:classappend="${b.status == 'CHECKED_IN' ? 'bg-teal' : 'btn-primary'}">
+                                        <i class="fas fa-stethoscope me-2"></i>
+                                        [[${b.status == 'CHECKED_IN' ? 'EXAMINE NOW' : 'START'}]]
+                                    </a>
+
+                                    <!-- STATUS: PAYING/COMPLETED -> VIEW RECORD -->
+                                    <a th:if="${b.status == 'WAITING_PAYMENT' or b.status == 'COMPLETED'}"
+                                        th:href="@{/doctor/record/detail/{id}(id=${b.bookingId})}"
+                                        class="btn btn-action btn-light border">
+                                        <i class="far fa-eye me-2"></i>VIEW RECORD
+                                    </a>
+
+                                    <div class="mt-2 text-center">
+                                        <span th:if="${b.status == 'WAITING_PAYMENT'}"
+                                            class="badge bg-warning text-dark badge-pill">
+                                            <i class="fas fa-file-invoice-dollar me-1"></i>Payment Pending
+                                        </span>
+                                        <span th:if="${b.status == 'COMPLETED'}" class="badge bg-success badge-pill">
+                                            <i class="fas fa-check me-1"></i>Completed
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

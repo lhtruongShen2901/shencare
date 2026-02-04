@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/public-layout}">
+
+<head>
+    <title>About Us - PetCare Vet Clinic</title>
+    <style>
+        .page-header {
+            background: linear-gradient(rgba(37, 99, 235, 0.8), rgba(37, 99, 235, 0.8)), url('https://images.unsplash.com/photo-1599443015574-be5fe8a05783?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 8rem 0 4rem;
+            margin-bottom: 4rem;
+        }
+
+        .feature-box {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            height: 100%;
+            border: 1px solid #f1f5f9;
+        }
+
+        .feature-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(37, 99, 235, 0.1);
+            border-color: #bfdbfe;
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: #eff6ff;
+            color: #2563eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .team-img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 1rem;
+            transition: 0.3s;
+        }
+
+        .team-card:hover .team-img {
+            transform: scale(1.02);
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #2563eb;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div layout:fragment="content">
+        <!-- HEADER -->
+        <header class="page-header text-center">
+            <div class="container">
+                <h1 class="display-3 fw-bold mb-3">Caring for Your Pets Like Family</h1>
+                <p class="lead fs-4 opacity-75 mx-auto" style="max-width: 700px;">
+                    At PetCare Clinic, our mission is to provide the highest standard of veterinary care with compassion
+                    and integrity.
+                </p>
+            </div>
+        </header>
+
+        <!-- MISSION SECTION -->
+        <section class="container mb-5 pb-5">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <img src="https://images.unsplash.com/photo-1606425271394-c3ca9aa1fc06?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"
+                        alt="Veterinarian with dog" class="img-fluid rounded-4 shadow-lg">
+                </div>
+                <div class="col-lg-6">
+                    <h5 class="text-primary fw-bold text-uppercase mb-3">Our Story</h5>
+                    <h2 class="fw-bold mb-4 display-6">Compassionate Care Since 2010</h2>
+                    <p class="text-muted fs-5 mb-4">
+                        Founded by Dr. Shen with a vision to create a veterinary clinic that treats every pet with the
+                        same love and care as their own.
+                        Over the past decade, we have grown into a full-service animal hospital equipped with
+                        state-of-the-art technology.
+                    </p>
+                    <p class="text-muted mb-4">
+                        We believe in a holistic approach to pet health, focusing not just on treating illness but on
+                        preventive care, nutrition, and overall well-being.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-check-circle text-success fs-4 me-2"></i>
+                            <span class="fw-bold text-dark">Certified Vets</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-check-circle text-success fs-4 me-2"></i>
+                            <span class="fw-bold text-dark">24/7 Emergency</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-check-circle text-success fs-4 me-2"></i>
+                            <span class="fw-bold text-dark">Modern Lab</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STATS -->
+        <section class="bg-light py-5 mb-5">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-3 stat-item">
+                        <div class="stat-number">15+</div>
+                        <div class="fw-bold text-muted">Years Experience</div>
+                    </div>
+                    <div class="col-md-3 stat-item">
+                        <div class="stat-number">5k+</div>
+                        <div class="fw-bold text-muted">Happy Clients</div>
+                    </div>
+                    <div class="col-md-3 stat-item">
+                        <div class="stat-number">10+</div>
+                        <div class="fw-bold text-muted">Expert Doctors</div>
+                    </div>
+                    <div class="col-md-3 stat-item">
+                        <div class="stat-number">20+</div>
+                        <div class="fw-bold text-muted">Awards Won</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WHY CHOOSE US -->
+        <section class="container mb-5 pb-5">
+            <div class="text-center mb-5">
+                <h5 class="text-primary fw-bold text-uppercase">Why Choose Us</h5>
+                <h2 class="fw-bold">Everything Your Pet Needs</h2>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="feature-box text-center">
+                        <div class="feature-icon mx-auto"><i class="fas fa-user-md"></i></div>
+                        <h4 class="fw-bold mb-3">Expert Team</h4>
+                        <p class="text-muted">Our veterinarians are highly trained specialists with years of experience
+                            in internal medicine and surgery.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-box text-center">
+                        <div class="feature-icon mx-auto"><i class="fas fa-microscope"></i></div>
+                        <h4 class="fw-bold mb-3">Modern Facilities</h4>
+                        <p class="text-muted">Equipped with the latest diagnostic tools, digital X-rays, and in-house
+                            laboratory for quick results.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-box text-center">
+                        <div class="feature-icon mx-auto"><i class="fas fa-heart"></i></div>
+                        <h4 class="fw-bold mb-3">Generic Care</h4>
+                        <p class="text-muted">We treat every animal with kindness, patience, and respect, ensuring a
+                            stress-free environment.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA -->
+        <section class="py-5" style="background-color: #eff6ff;">
+            <div class="container text-center">
+                <h2 class="fw-bold mb-4">Ready to Schedule a Visit?</h2>
+                <p class="text-muted fs-5 mb-4">Book an appointment today and give your pet the care they deserve.</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="/portal/booking/create" class="btn btn-primary btn-lg px-5 py-3 fw-bold shadow-sm">Book
+                        Appointment</a>
+                    <a href="/contact" class="btn btn-outline-primary btn-lg px-5 py-3 fw-bold">Contact Us</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+</body>
+
+</html>

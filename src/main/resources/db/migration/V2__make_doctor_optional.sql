@@ -1,0 +1,1 @@
+ALTER TABLE Bookings ALTER COLUMN DoctorId INT NULL;

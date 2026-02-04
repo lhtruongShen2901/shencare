@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: main(~{::section})}">
+
+<head>
+    <title>Business Reports</title>
+</head>
+
+<body>
+    <section class="container-fluid p-4">
+        <!-- HEADER -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-black text-dark mb-0 uppercase tracking-tight">Business Reports</h2>
+                <p class="text-muted small mb-0 fw-bold">Performance Overview & Statistics</p>
+            </div>
+            <div class="d-flex gap-2 align-items-center bg-white p-2 rounded-3 shadow-sm">
+                <!-- Preset Buttons -->
+                <div class="btn-group me-2">
+                    <button class="btn btn-outline-secondary btn-sm fw-bold" onclick="setDateRange('7days')">Last 7
+                        Days</button>
+                    <button class="btn btn-outline-secondary btn-sm fw-bold" onclick="setDateRange('month')">This
+                        Month</button>
+                    <button class="btn btn-outline-secondary btn-sm fw-bold" onclick="setDateRange('year')">This
+                        Year</button>
+                </div>
+
+                <!-- Date Inputs -->
+                <div class="input-group input-group-sm" style="width: 300px;">
+                    <span class="input-group-text fw-bold">From</span>
+                    <input type="date" id="startDate" class="form-control fw-bold">
+                    <span class="input-group-text fw-bold">To</span>
+                    <input type="date" id="endDate" class="form-control fw-bold">
+                </div>
+
+                <button class="btn btn-primary btn-sm fw-black shadow-lg" onclick="loadDashboardData()"><i
+                        class="fas fa-sync-alt me-2"></i>REFRESH</button>
+            </div>
+        </div>
+
+        <!-- SUMMARY CARDS -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 bg-primary text-white h-100 overflow-hidden relative">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="uppercase opacity-75 fw-black mb-1">Total Revenue</h6>
+                                <h2 class="fw-black mb-0 display-6" id="totalRevenue">Loading...</h2>
+                            </div>
+                            <i class="fas fa-dollar-sign fa-3x opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 bg-success text-white h-100 overflow-hidden">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="uppercase opacity-75 fw-black mb-1">Total Customers</h6>
+                                <h2 class="fw-black mb-0 display-6" id="totalCustomers">Loading...</h2>
+                                <small class="opacity-75">All Time Active</small>
+                            </div>
+                            <i class="fas fa-users fa-3x opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 bg-info text-dark h-100 overflow-hidden">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="uppercase opacity-75 fw-black mb-1">Top Medicine</h6>
+                                <h2 class="fw-black mb-0 fs-3" id="topMedName">Loading...</h2>
+                                <small class="fw-bold" id="topMedQty">Qty: 0</small>
+                            </div>
+                            <i class="fas fa-capsules fa-3x opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHARTS ROW -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-header bg-white border-bottom-0 py-3">
+                        <h5 class="fw-black uppercase mb-0"><i class="fas fa-chart-bar me-2 text-primary"></i>Revenue
+                            Overview <span id="revViewType" class="badge bg-light text-dark ms-2 small"></span></h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="revenueChart" style="max-height: 350px;"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-header bg-white border-bottom-0 py-3">
+                        <h5 class="fw-black uppercase mb-0"><i class="fas fa-user-plus me-2 text-success"></i>New
+                            Customers</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="customerChart" style="max-height: 350px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TOP MEDICINES TABLE -->
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-bottom-0 py-3">
+                <h5 class="fw-black uppercase mb-0"><i class="fas fa-fire me-2 text-danger"></i>Top 5 Bestselling
+                    Products</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4 text-uppercase small text-muted">Product Name</th>
+                            <th class="text-uppercase small text-muted">Unit</th>
+                            <th class="text-end pe-4 text-uppercase small text-muted">Quantity Sold</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topMedsTableBody">
+                        <tr>
+                            <td colspan="3" class="text-center py-4 fw-bold text-muted">Loading data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            let revenueChartInstance = null;
+            let customerChartInstance = null;
+
+            document.addEventListener("DOMContentLoaded", function () {
+                // Initialize default date (This Month)
+                setDateRange('month');
+            });
+
+            function setDateRange(type) {
+                const today = new Date();
+                let start = new Date();
+                let end = new Date();
+
+                if (type === '7days') {
+                    start.setDate(today.getDate() - 6); // Last 7 days inclusive
+                } else if (type === 'month') {
+                    start.setDate(1); // First day of current month
+                } else if (type === 'year') {
+                    start.setMonth(0, 1); // Jan 1st
+                }
+
+                // Format to YYYY-MM-DD
+                const formatDate = (date) => {
+                    const year = date.getFullYear();
+                    const month = String(date.getMonth() + 1).padStart(2, '0');
+                    const day = String(date.getDate()).padStart(2, '0');
+                    return `${year}-${month}-${day}`;
+                };
+
+                document.getElementById('startDate').value = formatDate(start);
+                document.getElementById('endDate').value = formatDate(end);
+
+                loadDashboardData();
+            }
+
+            function loadDashboardData() {
+                const start = document.getElementById("startDate").value;
+                const end = document.getElementById("endDate").value;
+                const btn = document.querySelector(".btn-primary");
+
+                if (!start || !end) return;
+
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                btn.disabled = true;
+
+                fetch(`/admin/reports/api/dashboard?startDate=${start}&endDate=${end}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        updateKPIs(data);
+                        renderRevenueChart(data.chartLabels, data.revenueData, data.viewType);
+                        renderCustomerChart(data.chartLabels, data.customerData);
+                        renderTopMedicines(data.topMedicines);
+
+                        document.getElementById('revViewType').innerText = data.viewType;
+                    })
+                    .catch(err => console.error(err))
+                    .finally(() => {
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                    });
+            }
+
+            function updateKPIs(data) {
+                const formatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+                document.getElementById('totalRevenue').innerText = formatter.format(data.totalRevenue);
+                document.getElementById('totalCustomers').innerText = data.totalCustomers;
+
+                if (data.topMedicines && data.topMedicines.length > 0) {
+                    const top = data.topMedicines[0];
+                    document.getElementById('topMedName').innerText = top.name;
+                    document.getElementById('topMedQty').innerText = `Qty: ${top.quantity} ${top.unit}`;
+                } else {
+                    document.getElementById('topMedName').innerText = "N/A";
+                    document.getElementById('topMedQty').innerText = "Qty: 0";
+                }
+            }
+
+            function renderRevenueChart(labels, dataset, viewType) {
+                const ctx = document.getElementById('revenueChart').getContext('2d');
+                if (revenueChartInstance) revenueChartInstance.destroy();
+
+                revenueChartInstance = new Chart(ctx, {
+                    type: 'bar', // Maybe 'line' if daily? Keep bar for revenue
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Revenue ($)',
+                            data: dataset,
+                            backgroundColor: '#4f46e5',
+                            borderRadius: 6,
+                            barThickness: viewType === 'DAILY' ? 10 : 25
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { borderDash: [5, 5] }, ticks: { font: { family: 'Manrope', weight: 'bold' } } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            function renderCustomerChart(labels, dataset) {
+                const ctx = document.getElementById('customerChart').getContext('2d');
+                if (customerChartInstance) customerChartInstance.destroy();
+
+                customerChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'New Customers',
+                            data: dataset,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, grid: { borderDash: [5, 5] }, ticks: { precision: 0 } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            function renderTopMedicines(list) {
+                const tbody = document.getElementById('topMedsTableBody');
+                if (!list || list.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4 text-muted">No data available</td></tr>';
+                    return;
+                }
+                let html = '';
+                list.forEach(item => {
+                    html += `
+                        <tr>
+                            <td class="ps-4 fw-black text-dark">${item.name}</td>
+                            <td class="text-muted fw-bold small">${item.unit}</td>
+                            <td class="text-end pe-4 fw-black text-primary">${item.quantity}</td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+            }
+        </script>
+
+        <style>
+            body {
+                font-family: 'Manrope', sans-serif;
+                background-color: #f3f4f6;
+            }
+
+            .card {
+                transition: transform 0.2s;
+            }
+
+            .card:hover {
+                transform: translateY(-2px);
+            }
+        </style>
+    </section>
+</body>
+
+</html>

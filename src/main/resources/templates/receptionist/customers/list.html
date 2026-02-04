@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: main(~{::section})}">
+
+<head>
+    <title>Customer List</title>
+</head>
+
+<body>
+    <section>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="text-primary fw-bold mb-0"><i class="fas fa-users me-2"></i>Customers & Owners</h2>
+                <p class="text-muted small mb-0 mt-1">Manage customer profiles and pets</p>
+            </div>
+            <a href="/receptionist/customers/create" class="btn btn-success shadow-sm">
+                <i class="fas fa-user-plus me-2"></i>Create New Profile
+            </a>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body bg-light">
+                <form action="/receptionist/customers" method="get" class="row g-2 align-items-center">
+                    <div class="col-md-8">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0"><i
+                                    class="fas fa-search text-muted"></i></span>
+                            <input type="text" name="keyword" class="form-control border-start-0 ps-0"
+                                placeholder="Search by Phone (Priority), Name or Email..." th:value="${keyword}"
+                                autofocus>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100 fw-bold">
+                            <i class="fas fa-search me-1"></i> Search
+                        </button>
+                    </div>
+                    <div class="col-md-2">
+                        <a href="/receptionist/customers" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-sync-alt me-1"></i> Refresh
+                        </a>
+                    </div>
+
+                    <div th:if="${newPhoneNumber}" class="col-12 mt-3">
+                        <div
+                            class="alert alert-warning d-flex align-items-center justify-content-between shadow-sm border-warning mb-0">
+                            <div>
+                                <i class="fas fa-exclamation-circle me-2 fs-5"></i>
+                                <span>Customer with phone number <strong>[[${newPhoneNumber}]]</strong> not
+                                    found.</span>
+                            </div>
+                            <a th:href="@{/receptionist/customers/create(phone=${newPhoneNumber})}"
+                                class="btn btn-sm btn-dark fw-bold">
+                                <i class="fas fa-user-plus me-1"></i> Create Profile Now
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-primary text-white">
+                            <tr>
+                                <th class="ps-4 py-3">Customer</th>
+                                <th class="py-3">Contact</th>
+                                <th class="py-3">Address</th>
+                                <th class="text-center py-3">Pets</th>
+                                <th class="text-end pe-4 py-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="c : ${customers}">
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-circle me-3">
+                                                <img th:if="${c.avatar != null}"
+                                                    th:src="@{'/user-photos/' + ${c.avatar}}" class="rounded-circle"
+                                                    style="width: 40px; height: 40px; object-fit: cover;">
+                                                <div th:unless="${c.avatar != null}"
+                                                    class="rounded-circle bg-blue-100 text-primary d-flex align-items-center justify-content-center"
+                                                    style="width: 40px; height: 40px; background-color: #e0f2fe;">
+                                                    <i class="fas fa-user"></i>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold text-dark" th:text="${c.fullName}">Nguyễn Văn A
+                                                </div>
+                                                <div class="small text-muted" th:if="${c.email}">
+                                                    <i class="far fa-envelope me-1"></i>[[${c.email}]]
+                                                </div>
+                                            </div>
+                                        </div>
+                                </td>
+
+                                <td>
+                                    <span th:if="${c.phoneNumber != null and !#strings.isEmpty(c.phoneNumber)}"
+                                        class="badge bg-light text-dark border px-3 py-2">
+                                        <i class="fas fa-phone-alt me-2 text-secondary"></i>[[${c.phoneNumber}]]
+                                    </span>
+
+                                    <a th:unless="${c.phoneNumber != null and !#strings.isEmpty(c.phoneNumber)}"
+                                        th:href="@{'/receptionist/customers/edit/' + ${c.customerId}}"
+                                        class="badge bg-warning text-dark text-decoration-none px-3 py-2 shadow-sm animate-pulse">
+                                        <i class="fas fa-exclamation-triangle me-1"></i> Update Phone
+                                    </a>
+                                </td>
+
+                                <td>
+                                    <span th:if="${c.address != null and !#strings.isEmpty(c.address)}"
+                                        th:text="${c.address}"></span>
+                                    <span th:unless="${c.address != null and !#strings.isEmpty(c.address)}"
+                                        class="text-muted small">
+                                        <em>-- Not updated --</em>
+                                    </span>
+                                </td>
+
+                                <td class="text-center">
+                                    <span class="badge bg-info rounded-pill px-3" th:text="${c.activePetCount}">0</span>
+                                </td>
+
+                                <td class="text-end pe-4">
+                                    <a th:href="@{'/receptionist/customers/detail/' + ${c.customerId}}"
+                                        class="btn btn-sm btn-outline-primary shadow-sm" title="View Details">
+                                        <i class="fas fa-eye me-1"></i> Details
+                                    </a>
+                                </td>
+                            </tr>
+
+                            <tr th:if="${customers.empty}">
+                                <td colspan="5" class="text-center py-5">
+                                    <div class="text-muted opacity-50 mb-2">
+                                        <i class="fas fa-search fa-4x"></i>
+                                    </div>
+                                    <h5 class="text-muted">No results found</h5>
+                                    <p class="small text-muted">Try searching with a different keyword or create a new
+                                        profile.</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card-footer bg-white py-3" th:if="${customers.totalPages > 1}">
+                <nav>
+                    <ul class="pagination justify-content-center mb-0">
+                        <li class="page-item" th:classappend="${customers.first} ? 'disabled'">
+                            <a class="page-link"
+                                th:href="@{/receptionist/customers(page=${customers.number - 1}, keyword=${keyword})}">
+                                <i class="fas fa-chevron-left me-1"></i> Previous
+                            </a>
+                        </li>
+
+                        <li class="page-item disabled">
+                            <a class="page-link text-dark fw-bold">
+                                Page [[${customers.number + 1}]] / [[${customers.totalPages}]]
+                            </a>
+                        </li>
+
+                        <li class="page-item" th:classappend="${customers.last} ? 'disabled'">
+                            <a class="page-link"
+                                th:href="@{/receptionist/customers(page=${customers.number + 1}, keyword=${keyword})}">
+                                Next <i class="fas fa-chevron-right ms-1"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </section>
+</body>
+
+</html>

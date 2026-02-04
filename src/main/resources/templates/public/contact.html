@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/public-layout}">
+
+<head>
+    <title>Contact Us - PetCare Vet Clinic</title>
+    <style>
+        .contact-hero {
+            background-color: #2563eb;
+            color: #fff;
+            padding: 5rem 0;
+            text-align: center;
+        }
+
+        .info-card {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            height: 100%;
+            border-left: 5px solid #2563eb;
+            transition: 0.3s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-icon {
+            width: 50px;
+            height: 50px;
+            background: #eff6ff;
+            color: #2563eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .map-container {
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div layout:fragment="content">
+        <!-- HERO -->
+        <section class="contact-hero">
+            <div class="container">
+                <h1 class="display-4 fw-bold">Get In Touch</h1>
+                <p class="lead opacity-75">We are here to help you and your pets. Contact us for any inquiries or
+                    appointments.</p>
+            </div>
+        </section>
+
+        <!-- CONTACT INFO -->
+        <section class="py-5">
+            <div class="container">
+                <div class="row g-4 mt-n5">
+                    <div class="col-md-4" style="margin-top: -3rem;">
+                        <div class="info-card">
+                            <div class="info-icon"><i class="fas fa-map-marker-alt"></i></div>
+                            <h4 class="fw-bold mb-3">Visit Us</h4>
+                            <p class="text-muted mb-0">Đại Học Cần Thơ</p>
+                            <p class="text-muted">Vietnam</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4" style="margin-top: -3rem;">
+                        <div class="info-card" style="border-left-color: #10b981;">
+                            <div class="info-icon" style="color: #10b981; background: #ecfdf5;"><i
+                                    class="fas fa-phone"></i></div>
+                            <h4 class="fw-bold mb-3">Call Us</h4>
+                            <p class="text-muted mb-0">Main: (123) 456-7890</p>
+                            <p class="text-muted">Emergency: (123) 999-8888</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4" style="margin-top: -3rem;">
+                        <div class="info-card" style="border-left-color: #f59e0b;">
+                            <div class="info-icon" style="color: #f59e0b; background: #fffbeb;"><i
+                                    class="fas fa-envelope"></i></div>
+                            <h4 class="fw-bold mb-3">Email Us</h4>
+                            <p class="text-muted mb-0">lht2901work@gmail.com</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAP & FORM -->
+        <section class="py-5 bg-light">
+            <div class="container">
+                <div class="row g-5">
+                    <!-- MAP -->
+                    <div class="col-lg-6">
+                        <h3 class="fw-bold mb-4">Find Us On Map</h3>
+                        <div class="map-container" style="height: 450px;">
+                            <iframe
+                                src="https://maps.google.com/maps?q=Can%20Tho%20University&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                                width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                        </div>
+                    </div>
+
+                    <!-- FORM -->
+                    <div class="col-lg-6">
+                        <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border h-100">
+                            <h3 class="fw-bold mb-2">Send Us a Message</h3>
+                            <p class="text-muted mb-4">Have a question? Fill out the form below and we'll get back to
+                                you shortly.</p>
+
+                            <form>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <input type="text" class="form-control" id="name" placeholder="Your Name">
+                                            <label for="name">Your Name</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <input type="email" class="form-control" id="email"
+                                                placeholder="Email Address">
+                                            <label for="email">Email Address</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-floating">
+                                            <input type="text" class="form-control" id="subject" placeholder="Subject">
+                                            <label for="subject">Subject</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-floating">
+                                            <textarea class="form-control" placeholder="Leave a message here"
+                                                id="message" style="height: 150px"></textarea>
+                                            <label for="message">Message</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <button class="btn btn-primary w-100 py-3 fw-bold rounded-3" type="button"
+                                            onclick="alert('Message sent successfully! We will contact you soon.')">
+                                            <i class="fas fa-paper-plane me-2"></i>Send Message
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section class="py-5">
+            <div class="container" style="max-width: 800px;">
+                <div class="text-center mb-5">
+                    <h5 class="text-primary fw-bold text-uppercase">Common Questions</h5>
+                    <h2 class="fw-bold">Frequently Asked Questions</h2>
+                </div>
+
+                <div class="accordion accordion-flush" id="faqAccordion">
+                    <div class="accordion-item border rounded-3 mb-3 overflow-hidden shadow-sm">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button fw-bold py-3 bg-light collapsed" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#faq1">
+                                What are your opening hours?
+                            </button>
+                        </h2>
+                        <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted">
+                                We are open from 8:00 AM to 8:00 PM, Monday through Sunday. Emergency services are
+                                available 24/7.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item border rounded-3 mb-3 overflow-hidden shadow-sm">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button fw-bold py-3 bg-light collapsed" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#faq2">
+                                Do I need an appointment?
+                            </button>
+                        </h2>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted">
+                                Yes, we recommend booking an appointment to ensure minimal wait times. However, we
+                                accept walk-ins for emergencies.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item border rounded-3 mb-3 overflow-hidden shadow-sm">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button fw-bold py-3 bg-light collapsed" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#faq3">
+                                What payment methods do you accept?
+                            </button>
+                        </h2>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted">
+                                We accept cash, credit cards (Visa, MasterCard), and bank transfers. Direct insurance
+                                billing is also available.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+</body>
+
+</html>

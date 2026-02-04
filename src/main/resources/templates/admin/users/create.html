@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: main(~{::section})}">
+
+<head>
+    <title>Add New Staff</title>
+</head>
+
+<body>
+    <section>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold text-dark">Add New Staff Profile</h3>
+            <a href="/admin/users" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back to
+                List</a>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i><strong th:text="${errorMessage}"></strong>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <form th:action="@{/admin/users/create}" method="post" enctype="multipart/form-data" th:object="${userDto}">
+            <div class="row">
+                <div class="col-md-7">
+                    <div class="card shadow-sm border-0 mb-4">
+                        <div class="card-header bg-white py-3 border-bottom">
+                            <h6 class="mb-0 fw-bold text-primary"><i class="fas fa-id-card me-2"></i>Account Information
+                            </h6>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-3">
+                                <div class="col-md-12">
+                                    <label class="form-label fw-bold">Full Name <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{fullName}" class="form-control" required
+                                        placeholder="Enter full name">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Email (Login) <span
+                                            class="text-danger">*</span></label>
+                                    <input type="email" th:field="*{email}" class="form-control" required
+                                        placeholder="email@petcare.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Phone Number <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{phoneNumber}" class="form-control" required
+                                        placeholder="09xxxxxxx">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Citizen ID / ID Card <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{citizenId}" class="form-control" required
+                                        placeholder="12-digit Citizen ID">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Initial Password</label>
+                                    <input type="password" th:field="*{password}" class="form-control"
+                                        placeholder="Leave empty for default">
+                                    <small class="text-muted">Default: 123456</small>
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label fw-bold">System Role <span
+                                            class="text-danger">*</span></label>
+                                    <select th:field="*{role}" class="form-select bg-light" id="roleSelect"
+                                        onchange="toggleFields()">
+                                        <option value="RECEPTIONIST">Receptionist</option>
+                                        <option value="DOCTOR">Veterinarian (Doctor)</option>
+                                        <option value="ADMIN">Admin</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label fw-bold">Profile Picture</label>
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            <img id="avatarPreview" src="https://via.placeholder.com/80?text=Avatar"
+                                                class="rounded-circle shadow-sm border" width="80" height="80"
+                                                style="object-fit: cover;">
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <input type="file" name="avatarFile" class="form-control" accept="image/*"
+                                                onchange="previewImage(event)">
+                                            <div class="form-text small"><i class="fas fa-info-circle"></i> Format:
+                                                JPG, PNG. Max 5MB.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+
+                    <div id="doctorFields" style="display:none;" class="animate-fade">
+                        <div class="card shadow-sm border-0 bg-primary-subtle mb-4">
+                            <div class="card-header bg-primary text-white py-3">
+                                <h6 class="mb-0 fw-bold"><i class="fas fa-user-md me-2"></i>Veterinarian Profile</h6>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="alert alert-light border border-primary text-primary small mb-3">
+                                    <i class="fas fa-check-circle me-1"></i> Mandatory information to ensure veterinary
+                                    practice standards.
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Practice License Number <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{licenseNumber}" class="form-control"
+                                        placeholder="Ex: CCHN-123456">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Specialization <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{specialization}" class="form-control"
+                                        placeholder="Ex: Internal Medicine, Surgery...">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">University / Institute</label>
+                                    <input type="text" th:field="*{university}" class="form-control"
+                                        placeholder="Ex: Nong Lam University...">
+                                </div>
+
+                                <div class="row g-2 mb-3">
+                                    <div class="col-md-7">
+                                        <label class="form-label fw-bold">Degree</label>
+                                        <select th:field="*{degree}" class="form-select">
+                                            <option value="DVM">Doctor of Veterinary Medicine (DVM)</option>
+                                            <option value="BVM">Bachelor of Veterinary Medicine (BVM)</option>
+                                            <option value="MSc">Master of Science (MSc)</option>
+                                            <option value="PhD">Doctor of Philosophy (PhD)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label class="form-label fw-bold">Experience</label>
+                                        <div class="input-group">
+                                            <input type="number" th:field="*{yearOfExperience}" class="form-control"
+                                                min="0">
+                                            <span class="input-group-text">Years</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="receptionFields" style="display:none;" class="animate-fade">
+                        <div class="card shadow-sm border-0 bg-warning-subtle mb-4">
+                            <div class="card-header bg-warning text-dark py-3">
+                                <h6 class="mb-0 fw-bold"><i class="fas fa-concierge-bell me-2"></i>Receptionist Profile
+                                </h6>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Education Level</label>
+                                    <select th:field="*{receptionDegree}" class="form-select">
+                                        <option value="College">College</option>
+                                        <option value="University">University</option>
+                                        <option value="Intermediate">Intermediate</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Graduated From</label>
+                                    <input type="text" th:field="*{receptionUniversity}" class="form-control"
+                                        placeholder="Enter school name...">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Foreign Languages</label>
+                                    <input type="text" th:field="*{foreignLanguage}" class="form-control"
+                                        placeholder="Ex: English (TOEIC 600), Korean...">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Work Experience</label>
+                                    <div class="input-group">
+                                        <input type="number" th:field="*{receptionExp}" class="form-control" min="0">
+                                        <span class="input-group-text">Years</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="text-center mt-3 mb-5 border-top pt-4">
+                <button type="submit" class="btn btn-primary btn-lg px-5 shadow"><i class="fas fa-save me-2"></i>Save
+                    Profile</button>
+            </div>
+        </form>
+
+        <script>
+            function toggleFields() {
+                var role = document.getElementById("roleSelect").value;
+                var docFields = document.getElementById("doctorFields");
+                var recepFields = document.getElementById("receptionFields");
+
+                // Ẩn tất cả trước
+                docFields.style.display = 'none';
+                recepFields.style.display = 'none';
+
+                // Hiện theo role tương ứng
+                if (role === 'DOCTOR') {
+                    docFields.style.display = 'block';
+                    // Animation nhẹ
+                    docFields.style.opacity = 0;
+                    setTimeout(() => {
+                        docFields.style.opacity = 1;
+                        docFields.style.transition = 'opacity 0.3s';
+                    }, 10);
+                } else if (role === 'RECEPTIONIST') {
+                    recepFields.style.display = 'block';
+                    recepFields.style.opacity = 0;
+                    setTimeout(() => {
+                        recepFields.style.opacity = 1;
+                        recepFields.style.transition = 'opacity 0.3s';
+                    }, 10);
+                }
+            }
+
+            // Gọi 1 lần khi trang load để set đúng trạng thái ban đầu (để nếu form reload do lỗi thì hiển thị đúng tab)
+            document.addEventListener("DOMContentLoaded", function () {
+                toggleFields();
+            });
+
+            function previewImage(event) {
+                var reader = new FileReader();
+                reader.onload = function () {
+                    var output = document.getElementById('avatarPreview');
+                    output.src = reader.result;
+                };
+                if (event.target.files[0]) {
+                    reader.readAsDataURL(event.target.files[0]);
+                }
+            }
+        </script>
+    </section>
+</body>
+
+</html>

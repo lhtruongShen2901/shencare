@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: main(~{::section})}">
+
+<head>
+    <title>My Pets & Records</title>
+</head>
+
+<body>
+    <section>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold text-primary mb-0"><i class="fas fa-paw me-2"></i>My Pets</h2>
+                <p class="text-muted small">Manage your pets and view their digital health records.</p>
+            </div>
+            <a href="#" class="btn btn-outline-primary rounded-pill disabled" title="Coming Soon">
+                <i class="fas fa-plus me-1"></i> Register New Pet
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <!-- Loop through pets -->
+            <div class="col-md-6 col-lg-4" th:each="pet : ${pets}">
+                <div class="card h-100 shadow-sm border-0 hover-shadow transition-all">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3 position-relative d-inline-block">
+                            <img th:src="${pet.avatarUrl != null ? '/pet-photos/' + pet.avatarUrl : 'https://placehold.co/120x120?text=' + pet.petName}"
+                                class="rounded-circle border shadow-sm" width="120" height="120"
+                                style="object-fit: cover;" onerror="this.src='https://placehold.co/120x120?text=Pet'">
+                            <span
+                                class="position-absolute bottom-0 end-0 badge rounded-pill bg-success border border-white"
+                                th:text="${pet.species}">Dog</span>
+                        </div>
+
+                        <h4 class="fw-bold mb-1" th:text="${pet.petName}">Mimi</h4>
+                        <p class="text-muted small mb-3">
+                            <span th:text="${pet.breed}">Golden</span>
+                            <span th:if="${pet.age != null}">• [[${pet.age}]] yo</span>
+                        </p>
+
+                        <div class="d-flex justify-content-center gap-2 mb-4">
+                            <span class="badge bg-light text-dark border"><i
+                                    class="fas fa-weight me-1"></i>[[${pet.currentWeight}]] kg</span>
+                            <span class="badge bg-light text-dark border" th:if="${pet.sex == 'M'}"><i
+                                    class="fas fa-mars text-primary"></i> Male</span>
+                            <span class="badge bg-light text-dark border" th:if="${pet.sex == 'F'}"><i
+                                    class="fas fa-venus text-danger"></i> Female</span>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <a th:href="@{'/customer/pets/' + ${pet.petId}}" class="btn btn-primary fw-bold shadow-sm">
+                                <i class="fas fa-file-medical-alt me-2"></i>View Health Record
+                            </a>
+                            <button class="btn btn-outline-secondary btn-sm" disabled>
+                                <i class="fas fa-qrcode me-1"></i> Pet ID Card
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="col-12" th:if="${#lists.isEmpty(pets)}">
+                <div class="text-center py-5 bg-light rounded-3 border border-dashed">
+                    <div class="mb-3 text-muted opacity-50"><i class="fas fa-dog fa-4x"></i></div>
+                    <h5 class="fw-bold">No pets found</h5>
+                    <p class="text-muted">You haven't added any pets to your profile yet.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+
+</html>

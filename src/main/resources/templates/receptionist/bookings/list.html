@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: main(~{::section})}">
+
+<head>
+    <title>Operations Center - PetCare</title>
+    <style>
+        .nav-pills .nav-link {
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        .nav-pills .nav-link.active {
+            background-color: #0d6efd !important;
+            color: white !important;
+        }
+
+        .stat-card {
+            border-radius: 12px;
+            border-left: 4px solid;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <section>
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+            <div>
+                <h3 class="fw-bold text-primary mb-1">
+                    <i
+                        th:class="${view == 'payments'} ? 'fas fa-file-invoice-dollar me-2' : 'fas fa-clinic-medical me-2'"></i>
+                    <span th:text="${view == 'payments'} ? 'Payment Processing' : 'Operations Center'">Operations
+                        Center</span>
+                </h3>
+                <p class="text-muted small mb-0">
+                    <span th:text="${view == 'payments'} ? 'Transaction Date:' : 'Schedule:'">Schedule:</span>
+                    <strong th:text="${#temporals.format(searchDate, 'dd/MM/yyyy')}"></strong>
+                </p>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div th:if="${futureBookingsCount > 0 and view != 'payments'}"
+                    class="alert alert-info py-2 px-3 mb-0 d-flex align-items-center shadow-sm animate-pulse border-0">
+                    <i class="fas fa-bell me-2"></i>
+                    <small><strong>[[${futureBookingsCount}]]</strong> upcoming bookings to confirm!</small>
+                </div>
+                <a th:if="${view != 'payments'}" th:href="@{/receptionist/bookings/create}"
+                    class="btn btn-success shadow-sm px-4 fw-bold">NEW
+                    BOOKING</a>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-2">
+                <div class="stat-card border-primary p-3 shadow-sm"><small class="text-muted fw-bold">TOTAL</small>
+                    <h4 class="fw-black text-primary" th:text="${#lists.size(bookings)}">0</h4>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-card border-warning p-3 shadow-sm"><small class="text-muted fw-bold">EXAMINING</small>
+                    <h4 class="fw-black text-warning" th:text="${countCheckedIn}">0</h4>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-card border-danger p-3 shadow-sm"><small class="text-muted fw-bold">WAITING PAY</small>
+                    <h4 class="fw-black text-danger" th:text="${countWaitingPayment}">0</h4>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-card border-success p-3 shadow-sm"><small class="text-muted fw-bold">COMPLETED</small>
+                    <h4 class="fw-black text-success" th:text="${countCompleted}">0</h4>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-card border-secondary p-3 shadow-sm"><small
+                        class="text-muted fw-bold">CANCELLED</small>
+                    <h4 class="fw-black text-secondary" th:text="${countCancelled}">0</h4>
+                </div>
+            </div>
+        </div>
+
+        <!-- REVENUE STATS ROW -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card border-primary p-3 shadow-sm h-100">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <small class="text-muted fw-bold">TOTAL REVENUE</small>
+                            <h4 class="fw-black text-primary mb-0"
+                                th:text="${#numbers.formatDecimal(revenueTotal, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ
+                            </h4>
+                        </div>
+                        <i class="fas fa-coins fa-2x text-primary opacity-25"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card border-success p-3 shadow-sm h-100">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <small class="text-muted fw-bold">CASH REVENUE</small>
+                            <h4 class="fw-black text-success mb-0"
+                                th:text="${#numbers.formatDecimal(revenueCash, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</h4>
+                        </div>
+                        <i class="fas fa-money-bill-wave fa-2x text-success opacity-25"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card border-danger p-3 shadow-sm h-100" style="border-color: #d82d8b !important;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <small class="text-muted fw-bold">MOMO / BANK</small>
+                            <h4 class="fw-black mb-0" style="color: #d82d8b;"
+                                th:text="${#numbers.formatDecimal(revenueMomo, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</h4>
+                        </div>
+                        <i class="fas fa-qrcode fa-2x opacity-25" style="color: #d82d8b;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-4 bg-white p-3">
+            <form th:action="@{/receptionist/bookings/list}" method="get" class="row g-2 align-items-center">
+                <input type="hidden" name="view" th:value="${view}">
+                <div class="col-md-5"><input type="text" name="keyword" class="form-control" placeholder="Search..."
+                        th:value="${keyword}"></div>
+                <div class="col-md-3"><input type="date" name="date" class="form-control fw-bold"
+                        th:value="${searchDate}"></div>
+                <div class="col-md-2"><button type="submit"
+                        class="btn btn-primary w-100 fw-bold shadow-sm">FILTER</button></div>
+                <div class="col-md-2 text-end">
+                    <a th:href="@{/receptionist/bookings/list(view=${view})}"
+                        class="btn btn-outline-secondary w-100">RESET</a>
+                </div>
+            </form>
+        </div>
+
+        <ul th:if="${view != 'payments'}" class="nav nav-pills mb-4" id="bookingTabs" role="tablist">
+            <li class="nav-item"><button class="nav-link active" id="tab-all-btn" data-bs-toggle="pill"
+                    data-bs-target="#tab-all" type="button">Daily Schedule</button></li>
+            <li class="nav-item"><button class="nav-link text-danger" id="tab-emergency-btn" data-bs-toggle="pill"
+                    data-bs-target="#tab-emergency" type="button">Emergency Queue</button></li>
+            <li class="nav-item"><button class="nav-link text-warning" id="tab-pickup-btn" data-bs-toggle="pill"
+                    data-bs-target="#tab-pickup" type="button">Logistics</button></li>
+        </ul>
+
+        <div class="tab-content" id="bookingTabsContent">
+            <div class="tab-pane fade show active" id="tab-all" role="tabpanel">
+                <div class="card shadow border-0 overflow-hidden">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Time</th>
+                                <th>Customer & Pet</th>
+                                <th>Medical Info</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="b : ${bookings}" th:if="${b.status != 'COMPLETED' or searchDate != null}"
+                                th:classappend="${b.status == 'COMPLETED'} ? 'opacity-50 bg-light' : (${b.isEmergency} ? 'table-danger border-start border-5 border-danger' : '')">
+                                <td class="ps-4">
+                                    <div class="fw-black fs-5" th:text="${b.startTime}"></div>
+                                    <span class="badge bg-light text-secondary border small">#[[${b.bookingId}]]</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold" th:text="${b.customer.fullName}"></div><span
+                                        class="badge bg-info text-dark">[[${b.pet.petName}]]</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-success" th:text="${b.service.serviceName}"></div>
+                                    <small>Dr. [[${b.doctor != null ? b.doctor.fullName : 'TBA'}]]</small>
+                                </td>
+                                <td>
+                                    <span th:if="${b.status == 'BOOKED'}" class="badge bg-primary">Booked</span>
+                                    <span th:if="${b.status == 'CHECKED_IN'}"
+                                        class="badge bg-warning text-dark animate-pulse">Examining</span>
+                                    <span th:if="${b.status == 'WAITING_PAYMENT'}"
+                                        class="badge bg-orange-500 text-white shadow-sm">WAITING PAY</span>
+                                    <span th:if="${b.status == 'COMPLETED'}" class="badge bg-success">Completed</span>
+                                    <span th:if="${b.status == 'CANCELLED'}" class="badge bg-secondary">Cancelled</span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group">
+                                        <a th:if="${b.status == 'WAITING_PAYMENT'}"
+                                            th:href="@{'/receptionist/billing/invoice/' + ${b.bookingId}}"
+                                            class="btn btn-warning fw-black px-4 shadow-sm border-dark">
+                                            <i class="fas fa-file-invoice-dollar me-1"></i> BILLING
+                                        </a>
+                                        <form th:if="${b.status == 'BOOKED'}"
+                                            th:action="@{/receptionist/bookings/update-workflow-status}" method="post">
+                                            <input type="hidden" name="bookingId" th:value="${b.bookingId}">
+                                            <input type="hidden" name="status" value="CHECKED_IN">
+                                            <button type="submit" class="btn btn-primary fw-bold">CHECK-IN</button>
+                                        </form>
+
+                                        <a th:href="@{'/receptionist/bookings/edit/' + ${b.bookingId}}"
+                                            class="btn btn-outline-primary ms-1" title="Reschedule/Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+
+                                        <a th:if="${b.status != 'CANCELLED' and b.status != 'COMPLETED'}"
+                                            th:href="@{'/receptionist/bookings/cancel/' + ${b.bookingId}}"
+                                            class="btn btn-outline-danger ms-1"
+                                            onclick="return confirm('Are you sure you want to cancel this booking?')"
+                                            title="Cancel Booking">
+                                            <i class="fas fa-times"></i>
+                                        </a>
+
+                                        <a th:href="@{'/receptionist/customers/detail/' + ${b.customer.customerId}}"
+                                            class="btn btn-outline-secondary ms-1"><i class="fas fa-id-card"></i></a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab-emergency" role="tabpanel">
+                <div class="card shadow border-0 border-start border-5 border-danger overflow-hidden">
+                    <div class="card-header bg-danger text-white fw-bold"><i class="fas fa-ambulance me-2"></i>Emergency
+                        Queue</div>
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Time</th>
+                                <th>Customer & Pet</th>
+                                <th>Priority Status</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="b : ${emergencyBookings}" class="table-danger">
+                                <td class="ps-4">
+                                    <div class="fw-black fs-5" th:text="${b.startTime}"></div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold" th:text="${b.customer.fullName}"></div><span
+                                        class="badge bg-dark text-white">[[${b.pet.petName}]]</span>
+                                </td>
+                                <td><span class="badge bg-danger animate-pulse">EMERGENCY</span> <span
+                                        class="badge bg-light text-dark border">[[${b.status}]]</span></td>
+                                <td class="text-end pe-4">
+                                    <a th:href="@{'/receptionist/bookings/edit/' + ${b.bookingId}}"
+                                        class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i> Edit</a>
+                                    <a th:href="@{'/receptionist/bookings/cancel/' + ${b.bookingId}}"
+                                        onclick="return confirm('Cancel emergency booking?')"
+                                        class="btn btn-sm btn-outline-danger ms-1"><i class="fas fa-times"></i></a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(emergencyBookings)}">
+                                <td colspan="4" class="text-center py-4 text-muted">No emergency cases today.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab-pickup" role="tabpanel">
+                <div class="card shadow border-0 overflow-hidden">
+                    <div class="card-header bg-warning text-dark fw-bold"><i class="fas fa-truck me-2"></i>Logistics &
+                        Pet Taxi</div>
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Date/Time</th>
+                                <th>Customer & Contact</th>
+                                <th>Route</th>
+                                <th>Driver</th>
+                                <th class="text-end">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="b : ${pickupTasks}">
+                                <td>
+                                    <div class="fw-bold" th:text="${b.bookingDate}"></div>
+                                    <div class="small text-muted" th:text="${b.startTime}"></div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold" th:text="${b.customer.fullName}"></div>
+                                    <div class="small"><i class="fas fa-phone"></i> [[${b.customer.phoneNumber}]]</div>
+                                </td>
+                                <td>
+                                    <div th:if="${b.isPickupRequired}" class="small mb-1"><span
+                                            class="badge bg-info text-dark">PICKUP</span> <span
+                                            th:text="${b.pickupAddress}"></span></div>
+                                    <div th:if="${b.isDropoffRequired}" class="small"><span
+                                            class="badge bg-success">DROPOFF</span> <span
+                                            th:text="${b.dropoffAddress}"></span></div>
+                                </td>
+                                <td>
+                                    <form th:if="${b.pickupStaff == null}"
+                                        th:action="@{/receptionist/bookings/logistics/assign}" method="post"
+                                        class="d-flex">
+                                        <input type="hidden" name="bookingId" th:value="${b.bookingId}">
+                                        <select name="staffId" class="form-select form-select-sm me-1"
+                                            style="width: 120px;" required>
+                                            <option value="">-- Assign --</option>
+                                            <option th:each="d : ${drivers}" th:value="${d.userId}"
+                                                th:text="${d.fullName}"></option>
+                                        </select>
+                                        <button class="btn btn-sm btn-dark"><i class="fas fa-paper-plane"></i></button>
+                                    </form>
+                                    <div th:if="${b.pickupStaff != null}">
+                                        <span class="badge bg-dark"><i
+                                                class="fas fa-user-astronaut me-1"></i>[[${b.pickupStaff.fullName}]]</span>
+                                    </div>
+                                </td>
+                                <td class="text-end">
+                                    <span th:text="${b.pickupStatus}" class="badge bg-secondary border"></span>
+                                    <a th:href="@{'/receptionist/bookings/edit/' + ${b.bookingId}}"
+                                        class="btn btn-sm btn-link text-muted"><i class="fas fa-cog"></i></a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(pickupTasks)}">
+                                <td colspan="5" class="text-center py-4 text-muted">No pending logistics tasks.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+
+</html>

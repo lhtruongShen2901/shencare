@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Cổng Thanh Toán MoMo (Giả Lập)</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #a50064;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .payment-box {
+            background: white;
+            color: #333;
+            padding: 30px;
+            border-radius: 15px;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .momo-logo {
+            width: 80px;
+            margin-bottom: 20px;
+        }
+
+        .qr-code {
+            width: 200px;
+            margin: 20px 0;
+            border: 2px dashed #a50064;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #a50064;
+        }
+
+        .timer {
+            font-size: 14px;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .btn-confirm {
+            background-color: #a50064;
+            color: white;
+            width: 100%;
+            border-radius: 25px;
+            padding: 10px;
+            font-weight: bold;
+            border: none;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+
+        .btn-confirm:hover {
+            background-color: #80004d;
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="payment-box">
+        <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png" alt="MoMo Logo" class="momo-logo">
+        <h5>Thanh Toán Đơn Hàng</h5>
+        <div class="text-muted small">Mã đơn: <span th:text="${orderId}">MOMO123456</span></div>
+
+        <div class="amount" th:text="${#numbers.formatDecimal(amount, 0, 'COMMA', 0, 'POINT')} + ' đ'">150,000 đ</div>
+
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=MoMoPaymentSimulation" alt="QR Code"
+            class="qr-code">
+
+        <p class="small text-muted">Quét mã bằng ứng dụng MoMo để thanh toán</p>
+
+        <div class="timer"><i class="far fa-clock me-1"></i>Đơn hàng hết hạn sau: <span id="countdown">10:00</span>
+        </div>
+
+        <!-- FORM CONFIRM (SIMULATED) -->
+        <form th:action="@{/payment/momo/confirm}" method="post">
+            <input type="hidden" name="invoiceId" th:value="${invoice.invoiceId}">
+            <input type="hidden" name="transactionCode" th:value="${orderId}">
+
+            <button type="submit" class="btn btn-confirm">
+                <i class="fas fa-check-circle me-2"></i>GIẢ LẬP THANH TOÁN THÀNH CÔNG
+            </button>
+        </form>
+
+        <a th:href="@{/receptionist/billing/invoice/{id}(id=${invoice.booking.bookingId})}"
+            class="btn btn-link text-muted mt-2 btn-sm">Hủy giao dịch</a>
+    </div>
+
+    <script>
+        // Countdown Timer Mock
+        let minutes = 9;
+        let seconds = 59;
+        setInterval(function () {
+            if (seconds == 0) {
+                if (minutes == 0) return;
+                minutes--;
+                seconds = 59;
+            } else {
+                seconds--;
+            }
+            document.getElementById("countdown").innerText =
+                minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+        }, 1000);
+    </script>
+</body>
+
+</html>

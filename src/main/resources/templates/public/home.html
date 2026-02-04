@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Home - PetCare Vet Clinic</title>
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/3047/3047928.png">
+
+    <!-- CSS Dependencies -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --brand: #2563eb;
+            --brand-soft: #e7f1ff;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hero-section {
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1623387641168-d9803ddd3f35?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 80vh;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- EMBEDDED NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/"><i class="fas fa-paw me-2"></i>PetCare Clinic</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link active fw-medium" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link fw-medium" href="/about">About Us</a></li>
+                    <li class="nav-item"><a class="nav-link fw-medium" href="/portal/dashboard">Services</a></li>
+
+                    <li class="nav-item" sec:authorize="hasAuthority('CUSTOMER')">
+                        <a class="nav-link fw-medium" href="/portal/my-pets">My Pets</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasAuthority('CUSTOMER')">
+                        <a class="nav-link fw-medium" href="/portal/my-bookings">My Bookings</a>
+                    </li>
+
+                    <li class="nav-item"><a class="nav-link fw-medium" href="/contact">Contact</a></li>
+
+                    <li class="nav-item" sec:authorize="!isAuthenticated()">
+                        <div class="d-flex gap-2">
+                            <a href="/login" class="btn btn-outline-light rounded-pill px-4 fw-bold">Login</a>
+                            <a href="/register" class="btn btn-light rounded-pill px-4 fw-bold">Register</a>
+                        </div>
+                    </li>
+
+                    <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                        <a class="nav-link dropdown-toggle text-light fw-bold" href="#" role="button"
+                            data-bs-toggle="dropdown">
+                            Hello, <span sec:authentication="name">User</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <div sec:authorize="hasAuthority('CUSTOMER')">
+                                <li><a class="dropdown-item" href="/profile"><i class="fas fa-id-card me-2"></i>My
+                                        Profile</a></li>
+                                <li><a class="dropdown-item" href="/portal/my-pets"><i class="fas fa-dog me-2"></i>My
+                                        Pets</a></li>
+                                <li><a class="dropdown-item" href="/portal/my-bookings"><i
+                                            class="fas fa-history me-2"></i>Appointment History</a></li>
+                            </div>
+                            <li sec:authorize="hasAuthority('ADMIN')"><a class="dropdown-item"
+                                    href="/admin/dashboard"><i class="fas fa-tachometer-alt me-2"></i>Admin
+                                    Dashboard</a></li>
+                            <li sec:authorize="hasAuthority('DOCTOR')"><a class="dropdown-item"
+                                    href="/doctor/dashboard"><i class="fas fa-user-md me-2"></i>Doctor Dashboard</a>
+                            </li>
+                            <li sec:authorize="hasAuthority('RECEPTIONIST')"><a class="dropdown-item"
+                                    href="/receptionist/dashboard"><i
+                                        class="fas fa-concierge-bell me-2"></i>Receptionist Dashboard</a></li>
+                            <li sec:authorize="!hasAuthority('CUSTOMER')"><a class="dropdown-item" href="/profile"><i
+                                        class="fas fa-user-circle me-2"></i>Profile</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li>
+                                <form th:action="@{/logout}" method="post">
+                                    <button class="dropdown-item text-danger" type="submit"><i
+                                            class="fas fa-sign-out-alt me-2"></i>Logout</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <!-- END NAVBAR -->
+
+    <!-- MAIN CONTENT (Unchanged) -->
+    <main>
+        <section class="hero-section">
+            <div class="container">
+                <h1 class="display-3 fw-bold mb-4">Dedicated Pet Care</h1>
+                <p class="lead mb-4 fs-4">Professional veterinary team, modern equipment.<br>Let us take care of your
+                    little friends.</p>
+                <div sec:authorize="!isAuthenticated()">
+                    <a href="/portal/dashboard" class="btn btn-primary btn-lg px-5 py-3 fw-bold me-3">Our Services</a>
+                    <a href="/portal/booking/create"
+                        class="btn btn-warning text-dark btn-lg px-5 py-3 fw-bold me-3">Book Appointment</a>
+                    <a href="/login" class="btn btn-outline-light btn-lg px-5 py-3">Login</a>
+                </div>
+                <!-- Auth buttons -->
+                <div sec:authorize="isAuthenticated()">
+                    <div sec:authorize="hasAuthority('CUSTOMER')">
+                        <a href="/portal/dashboard" class="btn btn-success btn-lg px-4 py-3 fw-bold me-2"><i
+                                class="fas fa-columns me-2"></i>Our Services</a>
+                        <a href="/portal/booking/create"
+                            class="btn btn-warning text-dark btn-lg px-4 py-3 fw-bold me-2"><i
+                                class="fas fa-plus-circle me-2"></i>Book Appointment</a>
+                        <a href="/portal/my-bookings" class="btn btn-primary btn-lg px-4 py-3 fw-bold me-2"><i
+                                class="fas fa-calendar-days me-2"></i>My Bookings</a>
+                        <a href="/portal/my-pets" class="btn btn-info text-white btn-lg px-4 py-3 fw-bold"><i
+                                class="fas fa-paw me-2"></i>My Pets</a>
+                    </div>
+                    <a sec:authorize="hasAuthority('ADMIN')" href="/admin/dashboard"
+                        class="btn btn-danger btn-lg px-5 py-3 fw-bold">Go to Admin Dashboard</a>
+                    <a sec:authorize="hasAuthority('DOCTOR')" href="/doctor/dashboard"
+                        class="btn btn-success btn-lg px-5 py-3 fw-bold">Go to Doctor Dashboard</a>
+                    <a sec:authorize="hasAuthority('RECEPTIONIST')" href="/receptionist/dashboard"
+                        class="btn btn-warning text-dark btn-lg px-5 py-3 fw-bold">Go to Receptionist Dashboard</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="services" class="py-5 bg-light">
+            <div class="container">
+                <div class="text-center mb-5">
+                    <h2 class="fw-bold text-primary">Our Services</h2>
+                    <p class="text-muted">Comprehensive solutions for pet health</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <a href="/portal/dashboard" class="text-decoration-none">
+                            <div class="card h-100 border-0 shadow-sm service-card p-3">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-stethoscope fa-3x text-primary mb-3"></i>
+                                    <h4 class="card-title text-dark">Medical Examination</h4>
+                                    <p class="card-text text-muted">Comprehensive health check-ups and accurate
+                                        diagnosis by our expert veterinarians.</p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/portal/dashboard" class="text-decoration-none">
+                            <div class="card h-100 border-0 shadow-sm service-card p-3">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-syringe fa-3x text-success mb-3"></i>
+                                    <h4 class="card-title text-dark">Vaccination & Prevention</h4>
+                                    <p class="card-text text-muted">Full range of vaccines and preventive care to keep
+                                        your pets safe and healthy.</p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/portal/dashboard" class="text-decoration-none">
+                            <div class="card h-100 border-0 shadow-sm service-card p-3">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-microscope fa-3x text-info mb-3"></i>
+                                    <h4 class="card-title text-dark">Advanced Diagnostics</h4>
+                                    <p class="card-text text-muted">State-of-the-art laboratory and imaging services for
+                                        precise medical treatment.</p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- GLOBAL FOOTER EMBEDDED (From Dashboard) -->
+    <!-- GLOBAL FOOTER EMBEDDED -->
+    <footer class="bg-dark text-white pt-5 pb-3 mt-auto">
+        <div class="container">
+            <div class="row g-4">
+                <!-- Col 1: Brand & About -->
+                <div class="col-lg-4 col-md-6">
+                    <h4 class="fw-bold mb-3 text-primary"><i class="fas fa-paw me-2"></i>PetCare Clinic</h4>
+                    <p class="text-light opacity-75 small">
+                        We are dedicated to providing the best medical care for your beloved pets.
+                        Our team of experienced veterinarians and staff are here to ensure your pets live happy and
+                        healthy lives.
+                    </p>
+                    <div class="d-flex gap-3 mt-3">
+                        <a href="#" class="text-white fs-5"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-white fs-5"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-white fs-5"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-white fs-5"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <!-- Col 2: Quick Links -->
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="fw-bold mb-3">Quick Links</h5>
+                    <ul class="list-unstyled opacity-75">
+                        <li class="mb-2"><a href="/" class="text-white text-decoration-none">Home</a></li>
+                        <li class="mb-2"><a href="/about" class="text-white text-decoration-none">About Us</a></li>
+                        <li class="mb-2"><a href="/services" class="text-white text-decoration-none">Services</a></li>
+                        <li class="mb-2"><a href="/portal/dashboard" class="text-white text-decoration-none">Pricing</a>
+                        </li>
+                        <li class="mb-2"><a href="/contact" class="text-white text-decoration-none">Contact</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Services -->
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="fw-bold mb-3">Our Services</h5>
+                    <ul class="list-unstyled opacity-75">
+                        <li class="mb-2"><a href="#" class="text-white text-decoration-none">General Checkup</a></li>
+                        <li class="mb-2"><a href="#" class="text-white text-decoration-none">Vaccinations</a></li>
+                        <li class="mb-2"><a href="#" class="text-white text-decoration-none">Surgery</a></li>
+                        <li class="mb-2"><a href="#" class="text-white text-decoration-none">Pet Grooming</a></li>
+                        <li class="mb-2"><a href="#" class="text-white text-decoration-none">Emergency Care</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Contact Info -->
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="fw-bold mb-3">Contact Us</h5>
+                    <ul class="list-unstyled opacity-75 small">
+                        <li class="mb-3 d-flex"><i class="fas fa-map-marker-alt text-primary mt-1 me-3"></i>
+                            <span>123 Pet Street, Animal City, AC 12345</span>
+                        </li>
+                        <li class="mb-3 d-flex"><i class="fas fa-phone text-primary mt-1 me-3"></i>
+                            <span>(123) 456-7890</span>
+                        </li>
+                        <li class="mb-3 d-flex"><i class="fas fa-envelope text-primary mt-1 me-3"></i>
+                            <span>contact@petcareclinic.com</span>
+                        </li>
+                        <li class="mb-3 d-flex"><i class="fas fa-clock text-primary mt-1 me-3"></i>
+                            <span>Mon - Sun: 8:00 AM - 8:00 PM</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <hr class="my-4 border-secondary">
+
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0 small opacity-75">&copy; 2025 PetCare Vet Clinic. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end mt-2 mt-md-0">
+                    <a href="#" class="text-white text-decoration-none small opacity-75 me-3">Privacy Policy</a>
+                    <a href="#" class="text-white text-decoration-none small opacity-75">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

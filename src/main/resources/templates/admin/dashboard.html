@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: main(~{::section})}">
+
+<head>
+    <title>Admin Dashboard</title>
+</head>
+
+<body>
+
+    <section>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold mb-0">Dashboard Overview <small class="text-muted fs-6"
+                    th:text="'(Date ' + ${#temporals.format(currentDate, 'dd/MM/yyyy')} + ')'"></small></h2>
+            <form action="/admin/dashboard" method="get" class="d-flex gap-2 align-items-center">
+                <label class="fw-bold text-muted small mb-0">Select Date:</label>
+                <input type="date" name="date" class="form-control form-control-sm fw-bold shadow-sm"
+                    style="width: 150px;" th:value="${currentDate}" onchange="this.form.submit()">
+                <button type="submit" class="btn btn-primary btn-sm shadow-sm"><i class="fas fa-sync-alt"></i></button>
+            </form>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="card stat-card bg-primary text-white h-100 shadow-sm border-0">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title opacity-75 text-uppercase fw-bold text-xs">Daily Revenue</h6>
+                            <h3 class="mb-0 fw-black" th:text="${#numbers.formatCurrency(todayRevenue)}">0 đ</h3>
+                        </div>
+                        <i class="fas fa-money-bill-wave stat-icon opacity-25 fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card bg-success text-white h-100 shadow-sm border-0">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title opacity-75 text-uppercase fw-bold text-xs">Active Doctors</h6>
+                            <h3 class="mb-0 fw-black" th:text="${activeDoctors}">0</h3>
+                        </div>
+                        <i class="fas fa-user-md stat-icon opacity-25 fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card bg-warning text-dark h-100 shadow-sm border-0">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title opacity-75 text-uppercase fw-bold text-xs">New Bookings</h6>
+                            <h3 class="mb-0 fw-black" th:text="${newBookings}">0</h3>
+                        </div>
+                        <i class="fas fa-calendar-check stat-icon opacity-25 fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card bg-danger text-white h-100 shadow-sm border-0">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title opacity-75 text-uppercase fw-bold text-xs">New Customers</h6>
+                            <h3 class="mb-0 fw-black" th:text="${newCustomers}">0</h3>
+                        </div>
+                        <i class="fas fa-users stat-icon opacity-25 fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-white py-3 border-bottom-0">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-history me-2 text-primary"></i>Recent Activities</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Time</th>
+                            <th>Customer</th>
+                            <th>Service</th>
+                            <th>Doctor</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="b : ${recentBookings}">
+                            <td class="ps-4 fw-bold text-muted"
+                                th:text="${#temporals.format(b.createdAt, 'HH:mm dd/MM/yyyy')}">10:30</td>
+                            <td th:text="${b.customer.fullName}" class="fw-bold text-dark">Customer Name</td>
+                            <td th:text="${b.service != null ? b.service.serviceName : 'General Checkup'}">Service</td>
+                            <td th:text="${b.doctor != null ? b.doctor.fullName : 'Pending Assignment (Chờ xếp)'}">Dr.
+                                Name</td>
+                            <td>
+                                <span class="badge rounded-pill" th:classappend="${b.status == 'CONFIRMED' ? 'bg-primary' : 
+                                                  (b.status == 'COMPLETED' ? 'bg-success' : 
+                                                  (b.status == 'CANCELLED' ? 'bg-danger' : 
+                                                  (b.status == 'CHECKED_IN' ? 'bg-info text-dark' : 'bg-secondary')))}"
+                                    th:text="${b.status}">Status</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(recentBookings)}">
+                            <td colspan="5" class="text-center py-4 text-muted fst-italic">No recent activities found.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+</body>
+
+</html>

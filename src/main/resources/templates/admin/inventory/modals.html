@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <div th:fragment="inventoryModals">
+        
+        <div class="modal fade" id="categoryManageModal" tabindex="-1">
+            <div class="modal-dialog modal-md modal-dialog-centered">
+                <div class="modal-content rounded-4 border-0 shadow-lg">
+                    <div class="modal-header bg-dark text-white py-3">
+                        <h6 class="modal-title fw-black uppercase"><i class="fas fa-tags me-2"></i>Medicine Categories</h6>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-0">
+                        <form th:action="@{/admin/inventory/category/create}" method="post" class="p-3 bg-light border-bottom">
+                            <label class="small fw-bold text-muted uppercase">Add New Category</label>
+                            <div class="input-group mt-1 shadow-sm">
+                                <input type="text" name="categoryName" class="form-control fw-bold" placeholder="Enter category name..." required>
+                                <button class="btn btn-success fw-black px-4" type="submit">ADD</button>
+                            </div>
+                        </form>
+                        <div class="p-3" style="max-height: 350px; overflow-y: auto;">
+                            <div th:each="cat : ${categories}" class="mb-2 pb-2 border-bottom">
+                                <form th:action="@{/admin/inventory/category/update}" method="post" class="d-flex gap-2 align-items-center">
+                                    <input type="hidden" name="categoryId" th:value="${cat.categoryId}">
+                                    <input type="text" name="categoryName" th:value="${cat.categoryName}" class="form-control form-control-sm fw-bold border-0 bg-light px-3 rounded-pill">
+                                    <button type="submit" class="btn btn-sm text-primary p-1" title="Save"><i class="fas fa-save fa-lg"></i></button>
+                                    <a th:href="@{'/admin/inventory/category/delete/' + ${cat.categoryId}}" class="btn btn-sm text-danger p-1" 
+                                       onclick="return confirm('Delete this category?')"><i class="fas fa-trash-alt fa-lg"></i></a>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="createModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content rounded-4 border-0 shadow-lg">
+                    <form th:action="@{/admin/inventory/create}" method="post" enctype="multipart/form-data">
+                        <div class="modal-header bg-success text-white">
+                            <h5 class="modal-title fw-black uppercase"><i class="fas fa-pills me-2"></i>Add New Medicine</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body p-4 bg-light text-dark">
+                            <div class="row g-3">
+                                <div class="col-md-8"><label class="fw-bold small uppercase">Trade Name *</label><input type="text" name="medicineName" class="form-control fw-bold" placeholder="e.g., NexGard Spectra" required></div>
+                                <div class="col-md-4"><label class="fw-bold small uppercase">SKU / Barcode</label><input type="text" name="skuCode" class="form-control"></div>
+                                
+                                <div class="col-md-6"><label class="fw-bold small uppercase">Generic Name (Active Ingredient)</label><input type="text" name="genericName" class="form-control" placeholder="e.g., Afoxolaner"></div>
+                                <div class="col-md-3"><label class="fw-bold small uppercase">Concentration</label><input type="text" name="concentration" class="form-control" placeholder="e.g., 500mg"></div>
+                                <div class="col-md-3"><label class="fw-bold small uppercase">Registration No.</label><input type="text" name="registrationNumber" class="form-control" placeholder="e.g., GPNK-123"></div>
+
+                                <div class="col-md-6"><label class="fw-bold small uppercase">Category</label>
+                                    <select name="categoryId" class="form-select fw-bold">
+                                        <option value="">-- Select Category --</option>
+                                        <option th:each="cat : ${categories}" th:value="${cat.categoryId}" th:text="${cat.categoryName}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6"><label class="fw-bold small uppercase">Alert Stock Level</label><input type="number" name="minStockLevel" class="form-control fw-bold" value="10"></div>
+
+                                <hr class="my-2">
+                                <div class="col-12"><span class="badge bg-primary uppercase px-3">Unit Configuration & 2-Level Conversion</span></div>
+                                
+                                <div class="col-md-4">
+                                    <label class="small fw-black uppercase">Large Unit (Import)</label>
+                                    <input type="text" name="unitBox" class="form-control border-primary" value="Box">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="small fw-black uppercase">Middle Unit</label>
+                                    <input type="text" name="unitBlister" class="form-control border-primary" value="Blister">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="small fw-black uppercase">Smallest Unit (Sales)</label>
+                                    <input type="text" name="unitPill" class="form-control border-primary" value="Pill">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="small fw-bold text-primary">Factor 1: 1 Box = ? Blisters</label>
+                                    <input type="number" name="factorBoxToBlister" class="form-control fw-black" value="1">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="small fw-bold text-primary">Factor 2: 1 Blister = ? Pills</label>
+                                    <input type="number" name="factorBlisterToPill" class="form-control fw-black" value="1">
+                                </div>
+
+                                <div class="col-12"><label class="fw-bold small uppercase">Product Image</label><input type="file" name="imageFile" class="form-control" accept="image/*"></div>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 p-3 bg-white d-flex justify-content-between">
+                            <button type="button" class="btn btn-light px-4 fw-bold" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-success px-5 fw-black shadow-lg">SAVE PRODUCT</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="editModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content rounded-4 border-0 shadow-lg">
+                    <form th:action="@{/admin/inventory/update}" method="post" enctype="multipart/form-data">
+                        <div class="modal-header bg-warning text-dark">
+                            <h5 class="modal-title fw-black uppercase"><i class="fas fa-edit me-2"></i>Edit Medical Profile & Price</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body p-4 bg-light text-dark">
+                            <input type="hidden" name="medicineId" id="edit_medicineId">
+                            <div class="row g-3">
+                                <div class="col-md-6"><label class="fw-bold small">Medicine Name</label><input type="text" name="medicineName" id="edit_name" class="form-control fw-bold" required></div>
+                                <div class="col-md-3"><label class="fw-bold small">Generic Name</label><input type="text" name="genericName" id="edit_generic" class="form-control"></div>
+                                <div class="col-md-3"><label class="fw-bold small">Concentration</label><input type="text" name="concentration" id="edit_concentration" class="form-control"></div>
+                                
+                                <div class="col-md-4"><label class="fw-bold small text-danger uppercase">Price / Box</label><input type="number" name="priceBox" id="edit_priceBox" class="form-control fw-black text-danger border-2"></div>
+                                <div class="col-md-4"><label class="fw-bold small text-danger uppercase">Price / Blister</label><input type="number" name="priceBlister" id="edit_priceBlister" class="form-control fw-black text-danger border-2"></div>
+                                <div class="col-md-4"><label class="fw-bold small text-danger uppercase">Price / Pill</label><input type="number" name="pricePill" id="edit_pricePill" class="form-control fw-black text-danger border-2"></div>
+
+                                <div class="col-md-4"><label class="fw-bold small uppercase">Units (Box-Blister-Pill)</label>
+                                    <div class="input-group">
+                                        <input type="text" name="unitBox" id="edit_unitBox" class="form-control form-control-sm">
+                                        <input type="text" name="unitBlister" id="edit_unitBlister" class="form-control form-control-sm">
+                                        <input type="text" name="unitPill" id="edit_unitPill" class="form-control form-control-sm">
+                                    </div>
+                                </div>
+                                <div class="col-md-4"><label class="fw-bold small uppercase">Conversion Factors (1-2)</label>
+                                    <div class="input-group">
+                                        <input type="number" name="factorBoxToBlister" id="edit_factorBoxToBlister" class="form-control">
+                                        <input type="number" name="factorBlisterToPill" id="edit_factorBlisterToPill" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-4"><label class="fw-bold small uppercase">Category</label>
+                                    <select name="categoryId" id="edit_category" class="form-select fw-bold">
+                                        <option th:each="cat : ${categories}" th:value="${cat.categoryId}" th:text="${cat.categoryName}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6"><label class="fw-bold small">Reg No.</label><input type="text" name="registrationNumber" id="edit_registration" class="form-control"></div>
+                                <div class="col-md-3"><label class="fw-bold small">SKU</label><input type="text" name="skuCode" id="edit_sku" class="form-control"></div>
+                                <div class="col-md-3"><label class="fw-bold small">Min Stock</label><input type="number" name="minStockLevel" id="edit_min" class="form-control"></div>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 p-3 bg-white d-flex justify-content-between">
+                            <button type="button" class="btn btn-light px-4 fw-bold" data-bs-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-warning px-5 fw-black shadow-sm">CONFIRM UPDATE</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="importModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content rounded-4 border-0 shadow-2xl">
+                    <form th:action="@{/admin/inventory/import}" method="post">
+                        <div class="modal-header bg-primary text-white py-3">
+                            <h5 class="modal-title fw-black uppercase"><i class="fas fa-file-import me-2"></i>Medical Stock Import</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body p-4 bg-light text-dark">
+                            <div class="row g-3">
+                                <div class="col-12"><label class="fw-bold small uppercase">Target Product *</label>
+                                    <select name="medicineId" class="form-select fw-bold border-primary" required id="importMedSelect" onchange="updateImportInfo()">
+                                        <option value="">-- Click to select medicine --</option>
+                                        <option th:each="m : ${medicines}" th:value="${m.medicineId}" 
+                                                th:data-f1="${m.factorBoxToBlister}" th:data-f2="${m.factorBlisterToPill}"
+                                                th:data-ubox="${m.unitBox}" th:data-upill="${m.unitPill}"
+                                                th:text="${m.medicineName + ' - ' + (m.concentration ?: '')}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4"><label class="fw-bold small uppercase">Batch Number *</label><input type="text" name="batchNumber" class="form-control fw-bold" required></div>
+                                <div class="col-md-4"><label class="fw-bold small uppercase">MFG Date</label><input type="date" name="manufactureDate" class="form-control"></div>
+                                <div class="col-md-4"><label class="fw-bold small uppercase text-danger">EXP Date *</label><input type="date" name="expiryDate" class="form-control fw-bold border-danger" required></div>
+                                
+                                <div class="col-md-6"><label class="fw-bold small uppercase">Supplier</label>
+                                    <select name="supplierId" class="form-select fw-bold" required>
+                                        <option th:each="s : ${activeSuppliers}" th:value="${s.supplierId}" th:text="${s.supplierName}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6"><label class="fw-bold small uppercase">Total Import Price</label><input type="number" name="importPriceTotal" class="form-control fw-bold" required></div>
+                                
+                                <div class="col-md-4"><label class="fw-bold small text-primary uppercase">Import Qty (<span id="txtUnitBox">Box</span>)</label><input type="number" name="quantityImported" id="numQtyImport" class="form-control fw-black border-primary fs-5" oninput="calcConvertedQty()" required></div>
+                                <div class="col-md-8"><label class="fw-bold small text-success uppercase">Actual Converted Qty (<span id="txtUnitPill">Pill</span>)</label><input type="text" id="txtConvertedQty" class="form-control bg-white fw-black text-success border-success fs-5" readonly value="0"></div>
+
+                                <hr class="my-2">
+                                <div class="col-12"><span class="badge bg-secondary uppercase px-3">Quality Assurance (QA/QC)</span></div>
+                                <div class="col-md-4"><label class="small fw-bold">Recv Temp (°C)</label><input type="number" step="0.1" name="receivedTemperature" class="form-control" placeholder="e.g., 25.0"></div>
+                                <div class="col-md-4"><label class="small fw-bold">Packaging Status</label>
+                                    <select name="packagingStatus" class="form-select">
+                                        <option value="Intact">Intact</option>
+                                        <option value="Damaged">Damaged</option>
+                                        <option value="Warning">Warning (Check Notes)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4"><label class="small fw-bold">Shelf Location</label><input type="text" name="shelfLocation" class="form-control" placeholder="e.g., Fridge/Shelf A1"></div>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 p-3 bg-white d-flex justify-content-between shadow-sm">
+                            <button type="button" class="btn btn-light px-4 fw-bold" data-bs-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-primary px-5 fw-black shadow-lg">PROCESS IMPORT</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="batchDetailModal" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content rounded-4 border-0 shadow-2xl overflow-hidden">
+                    <div class="modal-header bg-dark text-white py-3">
+                        <h5 class="modal-title fw-black uppercase" id="batchTitle">Batch Profile & Storage Location</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4 bg-white" id="batchContent"></div>
+                </div>
+            </div>
+        </div>
+
+        <script th:inline="javascript">
+            function updateImportInfo() {
+                const select = document.getElementById('importMedSelect');
+                const opt = select.options[select.selectedIndex];
+                if (!opt || !opt.value) return;
+                document.getElementById('txtUnitBox').innerText = opt.getAttribute('data-ubox') || 'Box';
+                document.getElementById('txtUnitPill').innerText = opt.getAttribute('data-upill') || 'Pill';
+                calcConvertedQty();
+            }
+            function calcConvertedQty() {
+                const select = document.getElementById('importMedSelect');
+                const opt = select.options[select.selectedIndex];
+                if (!opt || !opt.value) return;
+                
+                const f1 = parseInt(opt.getAttribute('data-f1')) || 1;
+                const f2 = parseInt(opt.getAttribute('data-f2')) || 1;
+                const qty = document.getElementById('numQtyImport').value || 0;
+                
+                // Formula: Box * F1 * F2
+                document.getElementById('txtConvertedQty').value = (qty * f1 * f2) + " " + (opt.getAttribute('data-upill') || 'Pill');
+            }
+        </script>
+    </div>
+</body>
+</html>

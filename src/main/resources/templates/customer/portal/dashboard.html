@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Our Services - PetCare Clinic</title>
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/3047/3047928.png">
+
+    <!-- CSS Dependencies -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --brand: #2563eb;
+            --brand-soft: #e7f1ff;
+            --text-muted: #64748b;
+            --card-border: #e5e7eb;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        main {
+            flex: 1;
+        }
+
+        /* --- CATEGORY CAROUSEL --- */
+        .category-slider-container {
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+            padding: 25px 0;
+            background: white;
+            border-bottom: 1px solid #eee;
+        }
+
+        .category-track {
+            display: inline-flex;
+            gap: 50px;
+            animation: scroll 60s linear infinite;
+        }
+
+        .category-track:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes scroll {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .category-item {
+            text-align: center;
+            width: 160px;
+            flex-shrink: 0;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .category-item:hover {
+            transform: scale(1.05);
+        }
+
+        .cat-img-rect {
+            width: 140px;
+            height: 100px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--brand-soft);
+            margin-bottom: 10px;
+            background: #fff;
+            padding: 3px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .cat-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #333;
+            white-space: normal;
+            line-height: 1.3;
+        }
+
+        /* --- SERVICE CARDS --- */
+        .service-card {
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: #fff;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 0 2px var(--brand-soft), 0 10px 25px rgba(37, 99, 235, 0.15);
+            border: 2px solid #2563eb !important;
+        }
+
+        .service-thumb {
+            height: 200px;
+            width: 100%;
+            object-fit: cover;
+            background: #f3f4f6;
+        }
+
+        .service-body {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .service-category-badge {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--brand);
+            background: var(--brand-soft);
+            padding: 4px 8px;
+            border-radius: 6px;
+            align-self: flex-start;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .service-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .service-price {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 12px;
+        }
+
+        .service-desc-short {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 15px;
+            flex-grow: 1;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .btn-details {
+            border: 1px solid #e2e8f0;
+            color: #64748b;
+            background: transparent;
+            font-weight: 500;
+        }
+
+        .btn-details:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        /* Modal & Price Table */
+        .modal-header-custom {
+            background: var(--brand-soft);
+            border-bottom: none;
+        }
+
+        .price-table {
+            font-size: 0.9rem;
+        }
+
+        .price-table th {
+            width: 60%;
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- EMBEDDED NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/"><i class="fas fa-paw me-2"></i>PetCare Clinic</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link fw-medium" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link fw-medium" href="/about">About Us</a></li>
+                    <li class="nav-item"><a class="nav-link active fw-medium" href="/portal/dashboard">Services</a></li>
+
+                    <li class="nav-item" sec:authorize="hasAuthority('CUSTOMER')">
+                        <a class="nav-link fw-medium" href="/portal/my-pets">My Pets</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasAuthority('CUSTOMER')">
+                        <a class="nav-link fw-medium" href="/portal/my-bookings">My Bookings</a>
+                    </li>
+
+                    <li class="nav-item"><a class="nav-link fw-medium" href="/contact">Contact</a></li>
+
+                    <li class="nav-item" sec:authorize="!isAuthenticated()">
+                        <div class="d-flex gap-2">
+                            <a href="/login" class="btn btn-outline-light rounded-pill px-4 fw-bold">Login</a>
+                            <a href="/register" class="btn btn-light rounded-pill px-4 fw-bold">Register</a>
+                        </div>
+                    </li>
+
+                    <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                        <a class="nav-link dropdown-toggle text-light fw-bold" href="#" role="button"
+                            data-bs-toggle="dropdown">
+                            Hello, <span sec:authentication="name">User</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <div sec:authorize="hasAuthority('CUSTOMER')">
+                                <li><a class="dropdown-item" href="/profile"><i class="fas fa-id-card me-2"></i>My
+                                        Profile</a></li>
+                                <li><a class="dropdown-item" href="/portal/my-pets"><i class="fas fa-dog me-2"></i>My
+                                        Pets</a></li>
+                                <li><a class="dropdown-item" href="/portal/my-bookings"><i
+                                            class="fas fa-history me-2"></i>Appointment History</a></li>
+                            </div>
+                            <li sec:authorize="hasAuthority('ADMIN')"><a class="dropdown-item"
+                                    href="/admin/dashboard"><i class="fas fa-tachometer-alt me-2"></i>Admin
+                                    Dashboard</a></li>
+                            <li sec:authorize="hasAuthority('DOCTOR')"><a class="dropdown-item"
+                                    href="/doctor/dashboard"><i class="fas fa-user-md me-2"></i>Doctor Dashboard</a>
+                            </li>
+                            <li sec:authorize="hasAuthority('RECEPTIONIST')"><a class="dropdown-item"
+                                    href="/receptionist/dashboard"><i
+                                        class="fas fa-concierge-bell me-2"></i>Receptionist Dashboard</a></li>
+                            <li sec:authorize="!hasAuthority('CUSTOMER')"><a class="dropdown-item" href="/profile"><i
+                                        class="fas fa-user-circle me-2"></i>Profile</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li>
+                                <form th:action="@{/logout}" method="post">
+                                    <button class="dropdown-item text-danger" type="submit"><i
+                                            class="fas fa-sign-out-alt me-2"></i>Logout</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <!-- END NAVBAR -->
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <!-- WELCOME HEADER -->
+        <div class="py-4 shadow-sm mb-0" style="background-color: #dbeafe;">
+            <div class="container-xl">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h2 class="fw-bold text-dark mb-1">
+                            <span th:if="${customer != null}">Welcome, <span class="text-primary"
+                                    th:text="${customer.fullName}">User</span>!</span>
+                            <span th:unless="${customer != null}">Welcome to <span class="text-primary">PetCare
+                                    Clinic</span>!</span>
+                        </h2>
+                        <p class="text-muted mb-0">Select a service below to book an appointment for your pet.</p>
+                    </div>
+                    <div>
+                        <!-- Logic: Home and My Pets buttons REMOVED as requested. Only show Login if guest -->
+                        <a th:unless="${customer != null}" class="btn btn-outline-primary rounded-pill px-4"
+                            href="/login">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login to Book
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CATEGORY CAROUSEL -->
+        <div class="category-slider-container mb-5" th:if="${!categories.empty}">
+            <div class="container-xl">
+                <div class="category-track">
+                    <!-- Loop Categories 3 Times to create seamless scroll illusion -->
+                    <th:block th:each="i : ${#numbers.sequence(1, 3)}">
+                        <div class="category-item" th:each="cat : ${categories}" th:data-desc="${cat.description}"
+                            th:data-id="${cat.categoryId}" onclick="filterByCategory(this)">
+                            <img th:if="${cat.imageUrl != null && cat.imageUrl != ''}"
+                                th:src="@{'/uploads/category-photos/' + ${cat.imageUrl}}" class="cat-img-rect"
+                                alt="Category">
+                            <img th:unless="${cat.imageUrl != null && cat.imageUrl != ''}"
+                                src="https://placehold.co/140x100?text=Vet+Dept" class="cat-img-rect" alt="Category">
+                            <div class="cat-name" th:text="${cat.categoryName}">Category Name</div>
+                        </div>
+                    </th:block>
+                </div>
+            </div>
+
+            <!-- CATEGORY DESCRIPTION & FILTER STATUS -->
+            <div class="container-xl mb-4" id="categoryInfoSection" style="display: none; white-space: normal;">
+                <div class="p-4 bg-white rounded-3 shadow-sm border border-primary-subtle text-center">
+                    <h4 class="fw-bold text-primary mb-2" id="selectedCategoryTitle">Category Name</h4>
+                    <p class="text-muted mb-3" id="selectedCategoryDesc">Description of this category...</p>
+                    <button class="btn btn-outline-primary rounded-pill px-4" onclick="resetCategoryFilter()">
+                        <i class="fas fa-undo me-2"></i>View All Services
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-xl pb-5">
+            <div class="mb-4">
+                <h3 class="fw-bold"><i class="fas fa-star text-warning me-2"></i>Our Services</h3>
+            </div>
+
+            <!-- SERVICE GRID -->
+            <div class="row g-4 mb-5" th:if="${!services.empty}">
+                <div class="col-lg-3 col-md-6 service-card-container" th:each="srv : ${services}"
+                    th:data-category-id="${srv.category != null ? srv.category.categoryId : '0'}">
+                    <div class="service-card h-100 position-relative border-0 shadow-sm" style="overflow: hidden;">
+                        <!-- Image -->
+                        <img class="service-thumb" th:if="${srv.imageUrl != null && srv.imageUrl != ''}"
+                            th:src="@{'/uploads/service-photos/' + ${srv.imageUrl}}" alt="Service">
+                        <img class="service-thumb" th:unless="${srv.imageUrl != null && srv.imageUrl != ''}"
+                            src="https://placehold.co/600x400?text=Service" alt="Service">
+
+                        <div class="service-body">
+                            <div class="service-category-badge"
+                                th:text="${srv.category != null ? srv.category.categoryName : 'General'}">General</div>
+
+                            <h5 class="service-title text-truncate" th:text="${srv.serviceName}"
+                                title="${srv.serviceName}">Service Name</h5>
+
+                            <div class="service-price">
+                                <span th:if="${srv.priceList != null and !srv.priceList.empty}">From </span>
+                                <span th:text="${#numbers.formatDecimal(srv.price,0,'COMMA',0,'POINT')} + ' VND'">0
+                                    VND</span>
+                            </div>
+
+                            <div class="service-desc-short text-break"
+                                th:text="${srv.description != null ? srv.description : 'No description available.'}">
+                                Description...
+                            </div>
+
+                            <div class="card-actions">
+                                <button type="button" class="btn btn-details rounded-pill flex-grow-1"
+                                    onclick="toggleServiceDetails(this)">
+                                    Details
+                                </button>
+                                <a th:href="@{/portal/booking/create(serviceId=${srv.serviceId})}"
+                                    class="btn btn-primary rounded-pill flex-grow-1 fw-bold">
+                                    Book Now
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- SLIDE UP OVERLAY DETAILS -->
+                        <div class="service-details-overlay p-3 bg-white d-flex flex-column"
+                            style="position: absolute; top: 100%; left: 0; width: 100%; height: 100%; transition: top 0.4s ease-in-out; z-index: 10;">
+
+                            <!-- No X Button as requested previously -->
+                            <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-2">
+                                <h5 class="fw-bold text-primary mb-0 me-2 text-truncate" th:text="${srv.serviceName}">
+                                    Service</h5>
+                            </div>
+
+                            <div class="flex-grow-1 overflow-auto small" style="scrollbar-width: thin;">
+                                <p class="mb-2 text-muted" th:text="${srv.description}">Full Desc</p>
+                                <div th:if="${srv.priceList != null and !srv.priceList.empty}">
+                                    <strong class="d-block mb-1 text-dark">Price Options:</strong>
+                                    <ul class="list-unstyled mb-0">
+                                        <li th:each="p : ${srv.priceList}" class="mb-1 border-bottom border-light pb-1">
+                                            <span class="fw-bold text-primary"
+                                                th:text="${#numbers.formatDecimal(p.calculatedPrice,0,'COMMA',0,'POINT')} + ' VND'"></span>
+                                            <br>
+                                            <span class="text-secondary fst-italic" th:if="${p.minWeight != null}"
+                                                th:text="${p.minWeight} + '-' + ${p.maxWeight} + 'kg'"></span>
+                                            <span class="text-secondary fst-italic" th:if="${p.minAgeMonths != null}"
+                                                th:text="${p.minAgeMonths} + '-' + ${p.maxAgeMonths} + 'mo'"></span>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div th:unless="${srv.priceList != null and !srv.priceList.empty}">
+                                    <strong class="d-block mb-1 text-dark">Standard Price:</strong>
+                                    <span class="fw-bold text-success fs-5"
+                                        th:text="${#numbers.formatDecimal(srv.price,0,'COMMA',0,'POINT')} + ' VND'"></span>
+                                </div>
+                            </div>
+
+                            <div class="mt-2 pt-2 border-top">
+                                <a th:href="@{/portal/booking/create(serviceId=${srv.serviceId})}"
+                                    class="btn btn-primary w-100 fw-bold rounded-pill btn-sm py-2">
+                                    <i class="fas fa-calendar-check me-2"></i>Book Now
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REFERENCE PRICE LIST SECTION (Simplified copy) -->
+            <div class="card shadow border-0 mb-5" style="border-top: 5px solid var(--brand) !important;">
+                <div class="card-header bg-white py-4">
+                    <h4 class="fw-bold mb-0 text-primary"><i class="fas fa-file-invoice-dollar me-2"></i>Detailed Price
+                        List</h4>
+                </div>
+                <!-- Logic for price table is complex to replicate exactly in one go, I will copy the existing structure -->
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover mb-0 align-middle">
+                            <thead class="bg-light text-center align-middle"
+                                style="border-bottom: 2px solid var(--brand);">
+                                <tr class="bg-light">
+                                    <th class="py-3 text-primary">Service Name</th>
+                                    <th class="py-3 text-primary">Pet Type / Gender</th>
+                                    <th class="py-3 text-primary">Weight / Age Range</th>
+                                    <th class="py-3 text-primary">Specific Price</th>
+                                    <th class="py-3 text-primary">Base Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <th:block th:each="srv : ${services}">
+                                    <th:block th:if="${srv.priceList != null and !srv.priceList.empty}">
+                                        <tr>
+                                            <td class="fw-bold ps-3 bg-white" th:rowspan="${srv.priceList.size()}"
+                                                th:text="${srv.serviceName}"></td>
+                                            <td class="text-center"
+                                                th:text="${srv.priceList[0].petType ?: 'All'} + ${(srv.priceList[0].gender != null) ? ' (' + srv.priceList[0].gender + ')' : ''}">
+                                            </td>
+                                            <td class="text-center">
+                                                <span th:if="${srv.priceList[0].minWeight != null}"
+                                                    th:text="${srv.priceList[0].minWeight + '-' + srv.priceList[0].maxWeight + 'kg'}"></span>
+                                                <span th:if="${srv.priceList[0].minAgeMonths != null}"
+                                                    th:text="${srv.priceList[0].minAgeMonths + '-' + srv.priceList[0].maxAgeMonths + 'mo'}"></span>
+                                                <span
+                                                    th:if="${srv.priceList[0].minWeight == null && srv.priceList[0].minAgeMonths == null}">-</span>
+                                            </td>
+                                            <td class="text-center fw-bold text-primary"
+                                                th:text="${#numbers.formatDecimal(srv.priceList[0].calculatedPrice,0,'COMMA',0,'POINT')} + ' VND'">
+                                            </td>
+                                            <td class="text-center fw-bold text-muted bg-light"
+                                                th:rowspan="${srv.priceList.size()}"
+                                                th:text="${#numbers.formatDecimal(srv.price,0,'COMMA',0,'POINT')} + ' VND'">
+                                            </td>
+                                        </tr>
+                                        <tr th:each="price, iterStat : ${srv.priceList}" th:if="${!iterStat.first}">
+                                            <td class="text-center"
+                                                th:text="${price.petType ?: 'All'} + ${(price.gender != null) ? ' (' + price.gender + ')' : ''}">
+                                            </td>
+                                            <td class="text-center">
+                                                <span th:if="${price.minWeight != null}"
+                                                    th:text="${price.minWeight + '-' + price.maxWeight + 'kg'}"></span>
+                                                <span th:if="${price.minAgeMonths != null}"
+                                                    th:text="${price.minAgeMonths + '-' + price.maxAgeMonths + 'mo'}"></span>
+                                                <span
+                                                    th:if="${price.minWeight == null && price.minAgeMonths == null}">-</span>
+                                            </td>
+                                            <td class="text-center fw-bold text-primary"
+                                                th:text="${#numbers.formatDecimal(price.calculatedPrice,0,'COMMA',0,'POINT')} + ' VND'">
+                                            </td>
+                                        </tr>
+                                    </th:block>
+                                    <tr th:unless="${srv.priceList != null and !srv.priceList.empty}">
+                                        <td class="fw-bold ps-3" th:text="${srv.serviceName}"></td>
+                                        <td class="text-center text-muted">Any</td>
+                                        <td class="text-center text-muted">-</td>
+                                        <td class="text-center text-muted">-</td>
+                                        <td class="text-center fw-bold text-success"
+                                            th:text="${#numbers.formatDecimal(srv.price,0,'COMMA',0,'POINT')} + ' VND'">
+                                        </td>
+                                    </tr>
+                                </th:block>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EMPTY STATE -->
+            <div class="text-center py-5" th:if="${services.empty}">
+                <div class="mb-3"><i class="fas fa-box-open fa-3x text-muted"></i></div>
+                <h5 class="fw-bold text-muted">No services available at the moment</h5>
+                <p class="text-muted">Please check back later or contact support.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- GLOBAL FOOTER EMBEDDED -->
+    <!-- GLOBAL FOOTER EMBEDDED -->
+    <footer class="bg-dark text-white pt-5 pb-3 mt-auto">
+        <div class="container">
+            <div class="row g-4">
+                <!-- Col 1: Brand & About -->
+                <div class="col-lg-4 col-md-6">
+                    <h4 class="fw-bold mb-3 text-primary"><i class="fas fa-paw me-2"></i>PetCare Clinic</h4>
+                    <p class="text-light opacity-75 small">
+                        We are dedicated to providing the best medical care for your beloved pets.
+                        Our team of experienced veterinarians and staff are here to ensure your pets live happy and
+                        healthy lives.
+                    </p>
+                    <div class="d-flex gap-3 mt-3">
+                        <a href="#" class="text-white fs-5"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-white fs-5"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-white fs-5"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-white fs-5"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <!-- Col 2: Quick Links -->
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="fw-bold mb-3">Quick Links</h5>
+                    <ul class="list-unstyled opacity-75">
+                        <li class="mb-2"><a href="/" class="text-white text-decoration-none">Home</a></li>
+                        <li class="mb-2"><a href="/about" class="text-white text-decoration-none">About Us</a></li>
+                        <li class="mb-2"><a href="/services" class="text-white text-decoration-none">Services</a></li>
+                        <li class="mb-2"><a href="/portal/dashboard" class="text-white text-decoration-none">Pricing</a>
+                        </li>
+                        <li class="mb-2"><a href="/contact" class="text-white text-decoration-none">Contact</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Services -->
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="fw-bold mb-3">Our Services</h5>
+                    <ul class="list-unstyled opacity-75">
+                        <li class="mb-2"><a href="#" class="text-white text-decoration-none">General Checkup</a></li>
+                        <li class="mb-2"><a href="#" class="text-white text-decoration-none">Vaccinations</a></li>
+                        <li class="mb-2"><a href="#" class="text-white text-decoration-none">Surgery</a></li>
+                        <li class="mb-2"><a href="#" class="text-white text-decoration-none">Pet Grooming</a></li>
+                        <li class="mb-2"><a href="#" class="text-white text-decoration-none">Emergency Care</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Contact Info -->
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="fw-bold mb-3">Contact Us</h5>
+                    <ul class="list-unstyled opacity-75 small">
+                        <li class="mb-3 d-flex"><i class="fas fa-map-marker-alt text-primary mt-1 me-3"></i>
+                            <span>123 Pet Street, Animal City, AC 12345</span>
+                        </li>
+                        <li class="mb-3 d-flex"><i class="fas fa-phone text-primary mt-1 me-3"></i>
+                            <span>(123) 456-7890</span>
+                        </li>
+                        <li class="mb-3 d-flex"><i class="fas fa-envelope text-primary mt-1 me-3"></i>
+                            <span>contact@petcareclinic.com</span>
+                        </li>
+                        <li class="mb-3 d-flex"><i class="fas fa-clock text-primary mt-1 me-3"></i>
+                            <span>Mon - Sun: 8:00 AM - 8:00 PM</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <hr class="my-4 border-secondary">
+
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0 small opacity-75">&copy; 2025 PetCare Vet Clinic. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end mt-2 mt-md-0">
+                    <a href="#" class="text-white text-decoration-none small opacity-75 me-3">Privacy Policy</a>
+                    <a href="#" class="text-white text-decoration-none small opacity-75">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Copy of original scripts
+        function toggleServiceDetails(btn) {
+            const card = btn.closest('.service-card');
+            const overlay = card.querySelector('.service-details-overlay');
+            if (overlay) overlay.style.top = '0';
+        }
+        // closeServiceDetails removed (redundant)
+
+        function filterByCategory(element) {
+            const categoryId = element.getAttribute('data-id');
+            const description = element.getAttribute('data-desc');
+            const catName = element.querySelector('.cat-name').innerText;
+            const titleElem = document.getElementById('selectedCategoryTitle');
+            const descElem = document.getElementById('selectedCategoryDesc');
+            const infoSection = document.getElementById('categoryInfoSection');
+
+            if (titleElem) titleElem.innerText = catName;
+            if (descElem) descElem.innerText = description || 'Our professional services in ' + catName;
+            if (infoSection) infoSection.style.display = 'block';
+
+            const cards = document.querySelectorAll('.service-card-container');
+            cards.forEach(card => {
+                const cardCatId = card.getAttribute('data-category-id');
+                if (cardCatId == categoryId) card.style.display = 'block';
+                else card.style.display = 'none';
+            });
+        }
+
+        function resetCategoryFilter() {
+            const infoSection = document.getElementById('categoryInfoSection');
+            if (infoSection) infoSection.style.display = 'none';
+            const cards = document.querySelectorAll('.service-card-container');
+            cards.forEach(card => card.style.display = 'block');
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const cards = document.querySelectorAll('.service-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseleave', function () {
+                    const overlay = this.querySelector('.service-details-overlay');
+                    if (overlay) overlay.style.top = '100%';
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

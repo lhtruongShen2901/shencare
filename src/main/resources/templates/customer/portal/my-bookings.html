@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <title>My Appointments - PetCare Vet Clinic</title>
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/3047/3047928.png">
+
+    <!-- CSS Dependencies -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --brand: #2563eb;
+            --brand-soft: #e7f1ff;
+            --text-muted: #64748b;
+            --card-border: #e5e7eb;
+            --surface: #ffffff;
+            --surface-muted: #f8fbff;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .portal-bookings {
+            flex: 1;
+        }
+
+        .page-hero {
+            background: linear-gradient(135deg, #eef6ff, #fef6ff);
+            color: #0f172a;
+            padding: 1.5rem 1.75rem;
+            border-radius: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            border: 1px solid #e8f0ff;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-light-soft {
+            background: #fff;
+            color: var(--brand);
+            border: 1px solid #dbeafe;
+            border-radius: 999px;
+            padding: 0.5rem 1.25rem;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .btn-light-soft:hover {
+            background: #f1f5ff;
+            color: #1d4ed8;
+        }
+
+        .stat-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--card-border);
+            border-radius: 1rem;
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+        }
+
+        .stat-card-cta {
+            justify-content: space-between;
+            background: var(--surface-muted);
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: var(--brand);
+            background: #e7f1ff;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .stat-value {
+            font-weight: 700;
+            font-size: 1.15rem;
+            color: #0f172a;
+        }
+
+        .tabs-bar {
+            background: var(--surface);
+            border: 1px solid var(--card-border);
+            border-radius: 999px;
+            padding: 0.35rem;
+            display: inline-flex;
+            gap: 0.35rem;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+        }
+
+        .tab-badge {
+            margin-left: 0.5rem;
+            background: #e7f1ff;
+            color: var(--brand);
+            border-radius: 999px;
+            padding: 0.1rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .btn-tab {
+            background: transparent;
+            border: none;
+            padding: 0.5rem 1.25rem;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-radius: 999px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-tab.active {
+            background: #e7f1ff;
+            color: var(--brand);
+        }
+
+        .booking-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .appointment-frame {
+            border: 1px solid var(--card-border);
+            border-radius: 1.25rem;
+            padding: 1.1rem 1.2rem;
+            background: #fff;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+            transition: all 0.2s ease;
+        }
+
+        .appointment-frame:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 28px rgba(15, 23, 42, 0.08);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            background: transparent;
+            border-bottom: none;
+            padding: 0;
+            margin-bottom: 0.5rem;
+        }
+
+        .date-badge {
+            background: #e7f1ff;
+            color: var(--brand);
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .service-title {
+            margin: 1rem 0 0.75rem 0;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .info-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .chip {
+            background: #f8fbff;
+            border: 1px solid #e5efff;
+            color: #0f172a;
+            border-radius: 999px;
+            padding: 0.35rem 0.7rem;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .chip i {
+            color: #64748b;
+        }
+
+        .card-actions {
+            margin-top: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .status-pill {
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            background: #E2E8F0;
+            color: #475569;
+        }
+
+        .status-confirmed {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        .status-pending {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        .status-booked {
+            background: #E0F2FE;
+            color: #075985;
+        }
+
+        .status-payment {
+            background: #FFE4E6;
+            color: #9F1239;
+        }
+
+        .status-info {
+            background: #e7f1ff;
+            color: #1e40af;
+        }
+
+        .status-success {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        .status-muted {
+            background: #E5E7EB;
+            color: #6B7280;
+        }
+
+        .empty-state {
+            background: var(--surface);
+            border: 1px dashed var(--card-border);
+            border-radius: 1rem;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            color: #0f172a;
+        }
+
+        .empty-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: #EEF2FF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: var(--brand);
+            margin-bottom: 0.75rem;
+        }
+
+        .detail-box {
+            margin-top: 1rem;
+            background: #F8FAFC;
+            border: 1px dashed #E2E8F0;
+            border-radius: 0.9rem;
+            padding: 0.85rem 1rem;
+        }
+
+        .detail-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #0f172a;
+            margin-bottom: 0.6rem;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 0.65rem 1rem;
+        }
+
+        .detail-label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.2rem;
+        }
+
+        .detail-value {
+            font-size: 0.95rem;
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        .history-card {
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            background: #fff;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+        }
+
+        .history-main {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .history-title {
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .history-title .dot {
+            color: #CBD5F5;
+        }
+
+        .history-meta {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .history-meta i {
+            margin-right: 0.35rem;
+            color: #94A3B8;
+        }
+
+        .history-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+
+            .page-hero,
+            .history-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- EMBEDDED NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/"><i class="fas fa-paw me-2"></i>PetCare Clinic</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link fw-medium" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link fw-medium" href="/about">About Us</a></li>
+                    <li class="nav-item"><a class="nav-link fw-medium" href="/portal/dashboard">Services</a></li>
+
+                    <li class="nav-item" sec:authorize="hasAuthority('CUSTOMER')">
+                        <a class="nav-link fw-medium" href="/portal/my-pets">My Pets</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasAuthority('CUSTOMER')">
+                        <a class="nav-link active fw-medium" href="/portal/my-bookings">My Bookings</a>
+                    </li>
+
+                    <li class="nav-item"><a class="nav-link fw-medium" href="/contact">Contact</a></li>
+
+                    <li class="nav-item" sec:authorize="!isAuthenticated()">
+                        <div class="d-flex gap-2">
+                            <a href="/login" class="btn btn-outline-light rounded-pill px-4 fw-bold">Login</a>
+                            <a href="/register" class="btn btn-light rounded-pill px-4 fw-bold">Register</a>
+                        </div>
+                    </li>
+
+                    <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                        <a class="nav-link dropdown-toggle text-light fw-bold" href="#" role="button"
+                            data-bs-toggle="dropdown">
+                            Hello, <span sec:authentication="name">User</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <div sec:authorize="hasAuthority('CUSTOMER')">
+                                <li><a class="dropdown-item" href="/profile"><i class="fas fa-id-card me-2"></i>My
+                                        Profile</a></li>
+                                <li><a class="dropdown-item" href="/portal/my-pets"><i class="fas fa-dog me-2"></i>My
+                                        Pets</a></li>
+                                <li><a class="dropdown-item" href="/portal/my-bookings"><i
+                                            class="fas fa-history me-2"></i>Appointment History</a></li>
+                            </div>
+                            <li sec:authorize="hasAuthority('ADMIN')"><a class="dropdown-item"
+                                    href="/admin/dashboard"><i class="fas fa-tachometer-alt me-2"></i>Admin
+                                    Dashboard</a></li>
+                            <li sec:authorize="hasAuthority('DOCTOR')"><a class="dropdown-item"
+                                    href="/doctor/dashboard"><i class="fas fa-user-md me-2"></i>Doctor Dashboard</a>
+                            </li>
+                            <li sec:authorize="hasAuthority('RECEPTIONIST')"><a class="dropdown-item"
+                                    href="/receptionist/dashboard"><i
+                                        class="fas fa-concierge-bell me-2"></i>Receptionist Dashboard</a></li>
+                            <li sec:authorize="!hasAuthority('CUSTOMER')"><a class="dropdown-item" href="/profile"><i
+                                        class="fas fa-user-circle me-2"></i>Profile</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li>
+                                <form th:action="@{/logout}" method="post">
+                                    <button class="dropdown-item text-danger" type="submit"><i
+                                            class="fas fa-sign-out-alt me-2"></i>Logout</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENT -->
+    <div class="container py-5 portal-bookings">
+        <div class="page-hero mb-4">
+            <div>
+                <h2 class="fw-bold mb-1"><i class="fas fa-calendar-check me-2 text-primary"></i>My Appointments</h2>
+                <p class="text-muted mb-0">Track, edit, or cancel your appointments quickly.</p>
+            </div>
+            <div class="hero-actions">
+                <a href="/portal/dashboard" class="btn btn-light-soft">Back to Dashboard</a>
+                <a href="/portal/booking/create" class="btn btn-primary shadow-sm rounded-pill px-4">
+                    <i class="fas fa-plus me-2"></i>Book Appointment
+                </a>
+            </div>
+        </div>
+
+        <div class="stat-row mb-4">
+            <div class="stat-card">
+                <div class="stat-icon bg-primary-subtle"><i class="fa-regular fa-clock"></i></div>
+                <div>
+                    <div class="stat-label">Upcoming</div>
+                    <div class="stat-value" th:text="${#lists.size(upcomingBookings)}">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-success-subtle"><i class="fa-regular fa-circle-check"></i></div>
+                <div>
+                    <div class="stat-label">Completed / Past</div>
+                    <div class="stat-value" th:text="${#lists.size(historyBookings)}">0</div>
+                </div>
+            </div>
+            <div class="stat-card stat-card-cta">
+                <div>
+                    <div class="stat-label">Need help?</div>
+                    <div class="stat-value">Contact support</div>
+                </div>
+                <i class="fa-solid fa-headset"></i>
+            </div>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success shadow-sm">
+            <i class="fas fa-check-circle me-2"></i>[[${successMessage}]]
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger shadow-sm">
+            <i class="fas fa-exclamation-circle me-2"></i>[[${errorMessage}]]
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs-bar mb-4">
+            <button class="btn-tab active" onclick="showTab('upcoming', this)">
+                <i class="fa-regular fa-clock me-2"></i>Upcoming
+                <span class="tab-badge" th:text="${#lists.size(upcomingBookings)}">0</span>
+            </button>
+            <button class="btn-tab" onclick="showTab('history', this)">
+                <i class="fa-regular fa-folder-open me-2"></i>History
+                <span class="tab-badge" th:text="${#lists.size(historyBookings)}">0</span>
+            </button>
+        </div>
+
+        <!-- UPCOMING -->
+        <div id="tab-upcoming" class="tab-content">
+            <div th:if="${upcomingBookings.empty}" class="empty-state">
+                <div class="empty-icon"><i class="fa-regular fa-calendar-xmark"></i></div>
+                <h5>No upcoming appointments</h5>
+                <p class="text-muted">Book a visit to see it appear here.</p>
+                <a href="/portal/booking/create" class="btn btn-primary rounded-pill px-4">
+                    <i class="fas fa-plus me-2"></i>Book Appointment
+                </a>
+            </div>
+
+            <div class="booking-grid">
+                <div th:each="b : ${upcomingBookings}" class="appointment-frame">
+                    <div class="card-header">
+                        <span class="date-badge">
+                            <i class="fa-regular fa-calendar"></i>
+                            <span th:text="${#temporals.format(b.bookingDate, 'dd MMM yyyy')}">Date</span>
+                        </span>
+                        <span class="status-pill"
+                            th:classappend="${b.status == 'CONFIRMED' ? ' status-confirmed' : (b.status == 'PENDING' ? ' status-pending' : (b.status == 'BOOKED' ? ' status-booked' : (b.status == 'WAITING_PAYMENT' ? ' status-payment' : ' status-info')))}">
+                            <span th:text="${b.status}">PENDING</span>
+                        </span>
+                    </div>
+
+                    <h3 class="service-title">
+                        <i class="fa-solid fa-stethoscope text-primary"></i>
+                        <span th:text="${b.service.serviceName}">Service Name</span>
+                    </h3>
+
+                    <div class="info-chips">
+                        <span class="chip"><i class="fa-solid fa-clock"></i><span
+                                th:text="${b.startTime}">10:00</span></span>
+                        <span class="chip"><i class="fa-solid fa-paw"></i><span
+                                th:text="${b.pet.petName}">Rex</span></span>
+                        <span class="chip"><i class="fa-solid fa-user-doctor"></i>
+                            <span th:text="${b.doctor != null ? b.doctor.fullName : 'Pending doctor'}">Name</span>
+                        </span>
+                    </div>
+
+                    <div class="detail-box">
+                        <div class="detail-title">Appointment details</div>
+                        <div class="detail-grid">
+                            <div>
+                                <span class="detail-label">Service</span>
+                                <span class="detail-value" th:text="${b.service.serviceName}">Service</span>
+                            </div>
+                            <div>
+                                <span class="detail-label">Date</span>
+                                <span class="detail-value"
+                                    th:text="${#temporals.format(b.bookingDate, 'dd MMM yyyy')}">Date</span>
+                            </div>
+                            <div>
+                                <span class="detail-label">Time</span>
+                                <span class="detail-value" th:text="${b.startTime}">Time</span>
+                            </div>
+                            <div>
+                                <span class="detail-label">Pet</span>
+                                <span class="detail-value" th:text="${b.pet.petName}">Pet</span>
+                            </div>
+                            <div>
+                                <span class="detail-label">Doctor</span>
+                                <span class="detail-value"
+                                    th:text="${b.doctor != null ? b.doctor.fullName : 'Pending Assignment'}">Doctor</span>
+                            </div>
+                            <div th:if="${b.note != null && !#strings.isEmpty(b.note)}">
+                                <span class="detail-label">Note</span>
+                                <span class="detail-value" th:text="${b.note}">Note</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-actions">
+                        <span class="text-sm text-muted" th:if="${b.status == 'PENDING'}">Awaiting confirmation</span>
+                        <span class="text-sm text-success" th:if="${b.status == 'CONFIRMED'}">Confirmed</span>
+                        <span class="text-sm text-primary" th:if="${b.status == 'BOOKED'}">Booked</span>
+                        <span class="text-sm text-warning" th:if="${b.status == 'WAITING_PAYMENT'}">Waiting
+                            payment</span>
+                        <div class="action-buttons">
+                            <a th:href="@{/portal/booking/edit/{id}(id=${b.bookingId})}"
+                                class="btn btn-outline-primary btn-sm rounded-pill">
+                                <i class="fa-regular fa-pen-to-square me-1"></i>Edit
+                            </a>
+                            <form th:action="@{/portal/booking/cancel/{id}(id=${b.bookingId})}" method="post"
+                                style="display:inline;">
+                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill"
+                                    onclick="return confirm('Cancel this appointment?');">
+                                    <i class="fa-regular fa-circle-xmark me-1"></i>Cancel
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HISTORY -->
+        <div id="tab-history" class="tab-content" style="display:none;">
+            <div th:if="${historyBookings.empty}" class="empty-state">
+                <div class="empty-icon"><i class="fa-regular fa-folder-open"></i></div>
+                <h5>No past appointments yet</h5>
+                <p class="text-muted">Your completed visits will appear here.</p>
+            </div>
+
+            <div class="booking-list">
+                <div th:each="b : ${historyBookings}" class="history-card">
+                    <div class="history-main">
+                        <div class="history-title">
+                            <span th:text="${b.service.serviceName}">Exam</span>
+                            <span class="dot">•</span>
+                            <span th:text="${#temporals.format(b.bookingDate, 'dd MMM yyyy')}">Date</span>
+                        </div>
+                        <div class="history-meta">
+                            <span><i class="fa-solid fa-paw"></i><span th:text="${b.pet.petName}">Pet</span></span>
+                            <span><i class="fa-solid fa-user-doctor"></i><span
+                                    th:text="${b.doctor != null ? b.doctor.fullName : 'Pending'}">Doc</span></span>
+                        </div>
+                    </div>
+
+                    <div class="history-actions">
+                        <span th:if="${b.status == 'COMPLETED'}" class="status-pill status-success">COMPLETED</span>
+                        <span th:if="${b.status == 'CANCELLED'}" class="status-pill status-muted">CANCELLED</span>
+                        <a th:if="${b.status == 'COMPLETED'}" th:href="@{/portal/record/{id}(id=${b.bookingId})}"
+                            class="btn btn-outline-primary btn-sm rounded-pill ms-2">
+                            View Record <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Footer -->
+    <footer class="bg-dark text-white pt-5 pb-3 mt-auto">
+        <div class="container">
+            <div class="row g-4">
+                <!-- Col 1: Brand & About -->
+                <div class="col-lg-4 col-md-6">
+                    <h4 class="fw-bold mb-3 text-primary"><i class="fas fa-paw me-2"></i>PetCare Clinic</h4>
+                    <p class="text-light opacity-75 small">
+                        We are dedicated to providing the best medical care for your beloved pets.
+                        Our team of experienced veterinarians and staff are here to ensure your pets live happy and
+                        healthy lives.
+                    </p>
+                    <div class="d-flex gap-3 mt-3">
+                        <a href="#" class="text-white fs-5"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-white fs-5"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-white fs-5"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-white fs-5"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <!-- Col 2: Quick Links -->
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="fw-bold mb-3">Quick Links</h5>
+                    <ul class="list-unstyled opacity-75">
+                        <li class="mb-2"><a href="/" class="text-white text-decoration-none">Home</a></li>
+                        <li class="mb-2"><a href="/about" class="text-white text-decoration-none">About Us</a></li>
+                        <li class="mb-2"><a href="/services" class="text-white text-decoration-none">Services</a></li>
+                        <li class="mb-2"><a href="/portal/dashboard" class="text-white text-decoration-none">Pricing</a>
+                        </li>
+                        <li class="mb-2"><a href="/contact" class="text-white text-decoration-none">Contact</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Services -->
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="fw-bold mb-3">Our Services</h5>
+                    <ul class="list-unstyled opacity-75">
+                        <li class="mb-2"><a href="#" class="text-white text-decoration-none">General Checkup</a></li>
+                        <li class="mb-2"><a href="#" class="text-white text-decoration-none">Vaccinations</a></li>
+                        <li class="mb-2"><a href="#" class="text-white text-decoration-none">Surgery</a></li>
+                        <li class="mb-2"><a href="#" class="text-white text-decoration-none">Pet Grooming</a></li>
+                        <li class="mb-2"><a href="#" class="text-white text-decoration-none">Emergency Care</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Contact Info -->
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="fw-bold mb-3">Contact Us</h5>
+                    <ul class="list-unstyled opacity-75 small">
+                        <li class="mb-3 d-flex"><i class="fas fa-map-marker-alt text-primary mt-1 me-3"></i>
+                            <span>123 Pet Street, Animal City, AC 12345</span>
+                        </li>
+                        <li class="mb-3 d-flex"><i class="fas fa-phone text-primary mt-1 me-3"></i>
+                            <span>(123) 456-7890</span>
+                        </li>
+                        <li class="mb-3 d-flex"><i class="fas fa-envelope text-primary mt-1 me-3"></i>
+                            <span>contact@petcareclinic.com</span>
+                        </li>
+                        <li class="mb-3 d-flex"><i class="fas fa-clock text-primary mt-1 me-3"></i>
+                            <span>Mon - Sun: 8:00 AM - 8:00 PM</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <hr class="my-4 border-secondary">
+
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0 small opacity-75">&copy; 2025 PetCare Vet Clinic. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end mt-2 mt-md-0">
+                    <a href="#" class="text-white text-decoration-none small opacity-75 me-3">Privacy Policy</a>
+                    <a href="#" class="text-white text-decoration-none small opacity-75">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function showTab(tabName, button) {
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.btn-tab').forEach(el => el.classList.remove('active'));
+
+            document.getElementById('tab-' + tabName).style.display = 'block';
+            if (button) {
+                button.classList.add('active');
+            }
+        }
+    </script>
+</body>
+
+</html>

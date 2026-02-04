@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Pet Profile - PetCare Clinic</title>
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/3047/3047928.png">
+
+    <!-- CSS Dependencies -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* GLOBAL STYLES */
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f8f9fa;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        main {
+            flex: 1;
+        }
+
+        /* PET PROFILE SPECIFIC STYLES */
+        .pet-profile-page .hero-card {
+            background: linear-gradient(135deg, #e9f4ff 0%, #f8fbff 55%, #ffffff 100%);
+            border: 1px solid rgba(13, 110, 253, 0.08);
+        }
+
+        .pet-profile-page .pet-avatar {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        .pet-profile-page .stat-pill {
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            background: #fff;
+        }
+
+        .pet-profile-page .info-card {
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            border-radius: 14px;
+        }
+
+        .pet-profile-page .info-title {
+            letter-spacing: 0.08em;
+        }
+
+        .pet-profile-page .record-card {
+            border-radius: 14px;
+        }
+
+        .pet-profile-page .list-label {
+            min-width: 120px;
+        }
+
+        .pet-profile-page .badge-soft {
+            background: rgba(13, 110, 253, 0.08);
+            color: #0d6efd;
+            border: 1px solid rgba(13, 110, 253, 0.18);
+        }
+
+        .pet-profile-page .owner-card {
+            background: #fffaf0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- EMBEDDED NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/"><i class="fas fa-paw me-2"></i>PetCare Clinic</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link fw-medium" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link fw-medium" href="/about">About Us</a></li>
+                    <li class="nav-item"><a class="nav-link fw-medium" href="/portal/dashboard">Services</a></li>
+
+                    <!-- CUSTOMER SPECIFIC LINKS -->
+                    <li class="nav-item" sec:authorize="hasAuthority('CUSTOMER')">
+                        <a class="nav-link fw-medium" href="/portal/my-pets">My Pets</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasAuthority('CUSTOMER')">
+                        <a class="nav-link fw-medium" href="/portal/my-bookings">My Bookings</a>
+                    </li>
+
+                    <li class="nav-item"><a class="nav-link fw-medium" href="/contact">Contact</a></li>
+
+                    <li class="nav-item" sec:authorize="!isAuthenticated()">
+                        <div class="d-flex gap-2">
+                            <a href="/login" class="btn btn-outline-light rounded-pill px-4 fw-bold">Login</a>
+                            <a href="/register" class="btn btn-light rounded-pill px-4 fw-bold">Register</a>
+                        </div>
+                    </li>
+
+                    <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                        <a class="nav-link dropdown-toggle text-light fw-bold" href="#" role="button"
+                            data-bs-toggle="dropdown">
+                            Hello, <span sec:authentication="name">User</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <div sec:authorize="hasAuthority('CUSTOMER')">
+                                <li><a class="dropdown-item" href="/profile"><i class="fas fa-id-card me-2"></i>My
+                                        Profile</a></li>
+                                <li><a class="dropdown-item" href="/portal/my-pets"><i class="fas fa-dog me-2"></i>My
+                                        Pets</a></li>
+                                <li><a class="dropdown-item" href="/portal/my-bookings"><i
+                                            class="fas fa-history me-2"></i>Appointment History</a></li>
+                            </div>
+                            <li sec:authorize="hasAuthority('ADMIN')"><a class="dropdown-item"
+                                    href="/admin/dashboard"><i class="fas fa-tachometer-alt me-2"></i>Admin
+                                    Dashboard</a></li>
+                            <li sec:authorize="hasAuthority('DOCTOR')"><a class="dropdown-item"
+                                    href="/doctor/dashboard"><i class="fas fa-user-md me-2"></i>Doctor Dashboard</a>
+                            </li>
+                            <li sec:authorize="hasAuthority('RECEPTIONIST')"><a class="dropdown-item"
+                                    href="/receptionist/dashboard"><i
+                                        class="fas fa-concierge-bell me-2"></i>Receptionist
+                                    Dashboard</a></li>
+                            <li sec:authorize="!hasAuthority('CUSTOMER')"><a class="dropdown-item" href="/profile"><i
+                                        class="fas fa-user-circle me-2"></i>Profile</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li>
+                                <form th:action="@{/logout}" method="post">
+                                    <button class="dropdown-item text-danger" type="submit"><i
+                                            class="fas fa-sign-out-alt me-2"></i>Logout</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <!-- END NAVBAR -->
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <div class="pet-profile-page container py-4">
+            <!-- Back Button -->
+            <div class="mb-3">
+                <a href="/portal/my-pets" class="text-decoration-none text-secondary fw-bold small">
+                    <i class="fas fa-arrow-left me-1"></i> Back to My Pets
+                </a>
+            </div>
+
+            <!-- HERO PROFILE -->
+            <div class="card hero-card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center gap-4">
+                        <img th:src="${pet.avatarUrl != null ? '/pet-photos/' + pet.avatarUrl : 'https://placehold.co/160x160?text=' + pet.petName}"
+                            class="rounded-circle border shadow-sm pet-avatar" alt="Pet avatar">
+                        <div class="flex-grow-1">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                <h3 class="fw-bold mb-0" th:text="${pet.petName}">Mimi</h3>
+                                <span class="badge rounded-pill badge-soft"
+                                    th:text="${pet.petCode ?: 'PET-NEW'}">PET-NEW</span>
+                                <span class="badge rounded-pill bg-light text-dark border"
+                                    th:text="${pet.species}">Dog</span>
+                            </div>
+                            <p class="text-muted mb-3">
+                                <span th:text="${pet.breed}">Golden</span>
+                                <span class="mx-1">•</span>
+                                <span th:text="${pet.color ?: 'Color not set'}">Brown</span>
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <div class="px-3 py-2 rounded-3 stat-pill">
+                                    <div class="small text-muted">Age</div>
+                                    <div class="fw-bold"
+                                        th:text="${pet.dateOfBirth != null ? (pet.ageInMonths / 12) + 'y ' + (pet.ageInMonths % 12) + 'm' : 'N/A'}">
+                                        2y 3m</div>
+                                </div>
+                                <div class="px-3 py-2 rounded-3 stat-pill">
+                                    <div class="small text-muted">Weight</div>
+                                    <div class="fw-bold"
+                                        th:text="${pet.currentWeight != null ? pet.currentWeight + ' kg' : 'N/A'}">6.2
+                                        kg
+                                    </div>
+                                </div>
+                                <div class="px-3 py-2 rounded-3 stat-pill">
+                                    <div class="small text-muted">Sex</div>
+                                    <div class="fw-bold">
+                                        <i
+                                            th:class="${pet.sex == 'M' ? 'fas fa-mars text-primary' : 'fas fa-venus text-danger'}"></i>
+                                        <span th:text="${pet.sex == 'M' ? 'Male' : 'Female'}">Female</span>
+                                    </div>
+                                </div>
+                                <div class="px-3 py-2 rounded-3 stat-pill">
+                                    <div class="small text-muted">Sterilized</div>
+                                    <div class="fw-bold"
+                                        th:text="${pet.isSterilized != null && pet.isSterilized ? 'Yes' : 'No'}">Yes
+                                    </div>
+                                </div>
+                                <div class="px-3 py-2 rounded-3 stat-pill">
+                                    <div class="small text-muted">Microchip</div>
+                                    <div class="fw-bold" th:text="${pet.microchipNo ?: 'Not set'}">Not set</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-lg-end">
+                            <div class="small text-muted">Created</div>
+                            <div class="fw-bold" th:text="${#temporals.format(pet.createdAt, 'dd/MM/yyyy')}">01/01/2025
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Action Buttons -->
+                <div class="card-footer bg-transparent border-top d-flex justify-content-end py-3">
+                    <button class="btn btn-outline-primary fw-bold rounded-pill px-4" data-bs-toggle="modal"
+                        data-bs-target="#editPetModal">
+                        <i class="fas fa-edit me-2"></i>Edit Profile
+                    </button>
+                </div>
+            </div>
+
+            <!-- EDIT PET MODAL -->
+            <div class="modal fade" id="editPetModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <form th:action="@{/portal/pet/update}" method="post" enctype="multipart/form-data">
+                            <input type="hidden" name="petId" th:value="${pet.petId}">
+                            <input type="hidden" name="redirectUrl" th:value="${'/portal/pets/' + pet.petId}">
+
+                            <div class="modal-header bg-primary text-white">
+                                <h5 class="modal-title fw-bold"><i class="fas fa-edit me-2"></i>Update Pet Profile</h5>
+                                <button type="button" class="btn-close btn-close-white"
+                                    data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Pet Name <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="petName" th:value="${pet.petName}"
+                                            required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Species</label>
+                                        <select class="form-select" name="species">
+                                            <option value="Dog" th:selected="${pet.species == 'Dog'}">Dog</option>
+                                            <option value="Cat" th:selected="${pet.species == 'Cat'}">Cat</option>
+                                            <option value="Other" th:selected="${pet.species == 'Other'}">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Breed</label>
+                                        <input type="text" class="form-control" name="breed" th:value="${pet.breed}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Sex</label>
+                                        <select class="form-select" name="sex">
+                                            <option value="M" th:selected="${pet.sex == 'M'}">Male</option>
+                                            <option value="F" th:selected="${pet.sex == 'F'}">Female</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Date of Birth</label>
+                                        <input type="date" class="form-control" name="dateOfBirth"
+                                            th:value="${pet.dateOfBirth}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Weight (kg)</label>
+                                        <input type="number" step="0.1" class="form-control" name="currentWeight"
+                                            th:value="${pet.currentWeight}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Color</label>
+                                        <input type="text" class="form-control" name="color" th:value="${pet.color}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Microchip No</label>
+                                        <input type="text" class="form-control" name="microchipNo"
+                                            th:value="${pet.microchipNo}">
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="isSterilized"
+                                                th:checked="${pet.isSterilized}">
+                                            <label class="form-check-label">Sterilized?</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Temperament</label>
+                                        <input type="text" class="form-control" name="temperament"
+                                            th:value="${pet.temperament}">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Allergies / Medical Notes</label>
+                                        <textarea class="form-control" name="allergyDetails" rows="2"
+                                            th:text="${pet.allergyDetails}"></textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Chronic Conditions</label>
+                                        <textarea class="form-control" name="chronicConditions" rows="2"
+                                            th:text="${pet.chronicConditions}"></textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Change Avatar</label>
+                                        <input type="file" class="form-control" name="avatarFile" accept="image/*">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Update</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- LEFT COLUMN: PROFILE INFO -->
+                <div class="col-lg-4">
+                    <div class="card info-card shadow-sm mb-4" th:if="${upcomingBooking != null}">
+                        <div class="card-body">
+                            <h6 class="fw-bold text-uppercase text-muted info-title mb-3">Upcoming Appointment</h6>
+                            <div class="d-flex align-items-start gap-2">
+                                <i class="fas fa-calendar-check text-primary mt-1"></i>
+                                <div>
+                                    <div class="fw-semibold">
+                                        <span
+                                            th:text="${#temporals.format(upcomingBooking.bookingDate, 'dd/MM/yyyy')}">01/01/2026</span>
+                                        <span th:if="${upcomingBooking.startTime != null}">
+                                            • <span th:text="${upcomingBooking.startTime}">09:00</span>
+                                        </span>
+                                    </div>
+                                    <div class="small text-muted"
+                                        th:text="${upcomingBooking.service != null ? upcomingBooking.service.serviceName : 'Service'}">
+                                        Service</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card info-card shadow-sm mb-4" th:if="${upcomingBooking == null}">
+                        <div class="card-body">
+                            <h6 class="fw-bold text-uppercase text-muted info-title mb-2">Upcoming Appointment</h6>
+                            <div class="small text-muted">No upcoming appointments.</div>
+                        </div>
+                    </div>
+
+                    <div class="card info-card shadow-sm mb-4">
+                        <div class="card-body">
+                            <h6 class="fw-bold text-uppercase text-muted info-title mb-3">Health Overview</h6>
+                            <div class="d-flex align-items-start gap-2 mb-3">
+                                <i class="fas fa-heartbeat text-danger mt-1"></i>
+                                <div>
+                                    <div class="small text-muted">Chronic Conditions</div>
+                                    <div class="fw-semibold" th:text="${pet.chronicConditions ?: 'None'}">None</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-start gap-2 mb-3">
+                                <i class="fas fa-allergies text-warning mt-1"></i>
+                                <div>
+                                    <div class="small text-muted">Allergies</div>
+                                    <div class="fw-semibold" th:text="${pet.allergyDetails ?: 'No known allergies'}">
+                                        None
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-start gap-2">
+                                <i class="fas fa-face-smile text-success mt-1"></i>
+                                <div>
+                                    <div class="small text-muted">Temperament</div>
+                                    <div class="fw-semibold" th:text="${pet.temperament ?: 'Not specified'}">Gentle
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card info-card shadow-sm mb-4">
+                        <div class="card-body">
+                            <h6 class="fw-bold text-uppercase text-muted info-title mb-3">Basic Details</h6>
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted list-label">Date of Birth</span>
+                                <span class="fw-semibold"
+                                    th:text="${pet.dateOfBirth != null ? #temporals.format(pet.dateOfBirth, 'dd/MM/yyyy') : 'N/A'}">N/A</span>
+                            </div>
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted list-label">Species</span>
+                                <span class="fw-semibold" th:text="${pet.species}">Dog</span>
+                            </div>
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted list-label">Breed</span>
+                                <span class="fw-semibold" th:text="${pet.breed ?: 'N/A'}">N/A</span>
+                            </div>
+                            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                                <span class="text-muted list-label">Color</span>
+                                <span class="fw-semibold" th:text="${pet.color ?: 'N/A'}">N/A</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted list-label">Pet Code</span>
+                                <span class="fw-semibold" th:text="${pet.petCode ?: 'N/A'}">N/A</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card info-card shadow-sm owner-card">
+                        <div class="card-body">
+                            <h6 class="fw-bold text-uppercase text-muted info-title mb-3">Owner Information</h6>
+                            <div class="d-flex align-items-start gap-2 mb-2">
+                                <i class="fas fa-user text-primary mt-1"></i>
+                                <div>
+                                    <div class="small text-muted">Full Name</div>
+                                    <div class="fw-semibold" th:text="${customer.fullName}">Owner Name</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-start gap-2 mb-2">
+                                <i class="fas fa-phone text-success mt-1"></i>
+                                <div>
+                                    <div class="small text-muted">Phone</div>
+                                    <div class="fw-semibold" th:text="${customer.phoneNumber}">0123456789</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-start gap-2 mb-2" th:if="${customer.email}">
+                                <i class="fas fa-envelope text-warning mt-1"></i>
+                                <div>
+                                    <div class="small text-muted">Email</div>
+                                    <div class="fw-semibold" th:text="${customer.email}">owner@email.com</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-start gap-2" th:if="${customer.address}">
+                                <i class="fas fa-location-dot text-danger mt-1"></i>
+                                <div>
+                                    <div class="small text-muted">Address</div>
+                                    <div class="fw-semibold" th:text="${customer.address}">Address</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card info-card shadow-sm mt-4">
+                        <div class="card-body">
+                            <h6 class="fw-bold text-uppercase text-muted info-title mb-3">Weight Tracker</h6>
+                            <canvas id="weightChart" height="160"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: RECORD TIMELINE -->
+                <div class="col-lg-8">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="fw-bold text-dark mb-0"><i class="fas fa-book-medical me-2"></i>Medical History</h4>
+                        <span class="badge bg-success rounded-pill">[[${history.size()}]] Visits</span>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div th:if="${history.empty}"
+                        class="text-center py-5 bg-white rounded shadow-sm border border-dashed">
+                        <i class="fas fa-stethoscope fa-3x text-muted opacity-50 mb-3"></i>
+                        <h5 class="fw-bold text-secondary">No records found.</h5>
+                        <p class="text-muted">Once your pet visits our clinic, their health records will appear here.
+                        </p>
+                    </div>
+
+                    <!-- Timeline -->
+                    <div class="timeline" th:unless="${history.empty}">
+                        <div class="card record-card shadow-sm border-0 mb-4" th:each="record : ${history}">
+                            <div class="card-header bg-white py-3 border-bottom-0">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="d-flex">
+                                        <div class="visit-date-box bg-blue-50 text-primary border border-primary-subtle rounded text-center me-3 p-2"
+                                            style="min-width: 80px;">
+                                            <div class="fw-bold display-6 lh-1"
+                                                th:text="${record.visitDate != null ? record.visitDate.dayOfMonth : ''}">
+                                                25
+                                            </div>
+                                            <div class="small text-uppercase fw-bold"
+                                                th:text="${record.visitDate != null ? record.visitDate.month : ''}">
+                                                OCT</div>
+                                        </div>
+                                        <div>
+                                            <h5 class="fw-bold text-dark mb-1">
+                                                <span
+                                                    th:text="${record.booking != null && record.booking.service != null ? record.booking.service.serviceName : 'N/A'}">Vaccination</span>
+                                            </h5>
+                                            <div class="text-muted small">
+                                                <span class="badge bg-light text-dark border me-2">
+                                                    <i class="fas fa-user-md me-1"></i> <span
+                                                        th:text="${record.doctor != null ? record.doctor.fullName : 'N/A'}">Dr.
+                                                        Smith</span>
+                                                </span>
+                                                <span class="text-muted"
+                                                    th:text="${record.visitDate != null ? record.visitDate.year : ''}">2023</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <button class="btn btn-sm btn-primary" type="button" data-bs-toggle="collapse"
+                                        th:data-bs-target="'#collapseRecord-' + ${record.recordId}">
+                                        View Details
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div th:id="'collapseRecord-' + ${record.recordId}" class="collapse show border-top">
+                                <div class="card-body">
+                                    <div class="row g-4">
+                                        <!-- Diagnosis & Treatment -->
+                                        <div class="col-md-8">
+                                            <div class="mb-3">
+                                                <label class="small fw-bold text-uppercase text-muted">Diagnosis</label>
+                                                <div class="p-3 bg-light rounded text-dark"
+                                                    th:text="${record.diagnosis ?: 'Check-up'}"></div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="small fw-bold text-uppercase text-muted">Treatment /
+                                                    Advice</label>
+                                                <div class="text-dark" th:utext="${record.treatment ?: 'N/A'}"></div>
+                                            </div>
+                                            <div class="mb-3" th:if="${record.doctorNotes}">
+                                                <label class="small fw-bold text-uppercase text-muted">Note from
+                                                    Doctor</label>
+                                                <p class="small text-muted fst-italic mb-0"
+                                                    th:text="${record.doctorNotes}">
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <!-- Vitals Snapshot -->
+                                        <div class="col-md-4">
+                                            <div class="bg-light rounded p-3 h-100">
+                                                <h6 class="fw-bold small text-muted mb-3">Vitals</h6>
+                                                <div class="d-flex justify-content-between mb-2 border-bottom pb-2">
+                                                    <span class="small">Weight</span>
+                                                    <span class="fw-bold"
+                                                        th:text="${record.weight != null ? record.weight + ' kg' : '--'}"></span>
+                                                </div>
+                                                <div class="d-flex justify-content-between">
+                                                    <span class="small">Temp</span>
+                                                    <span class="fw-bold"
+                                                        th:text="${record.temperature != null ? record.temperature + ' °C' : '--'}"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Prescription Table -->
+                                        <div class="col-12"
+                                            th:if="${record.prescriptionItems != null and !record.prescriptionItems.empty}">
+                                            <h6 class="fw-bold small text-uppercase text-muted border-bottom pb-2 mb-3">
+                                                Medicines Prescribed</h6>
+                                            <div class="table-responsive">
+                                                <table class="table table-sm table-striped mb-0 small">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th>Medicine</th>
+                                                            <th>Instruction</th>
+                                                            <th class="text-end">Qty</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr th:each="item : ${record.prescriptionItems}">
+                                                            <td>
+                                                                <div class="fw-bold" th:text="${item.medicineName}">Med
+                                                                    Name
+                                                                </div>
+                                                            </td>
+                                                            <td>
+                                                                <span th:text="${item.dosage}">1 tablet</span>
+                                                                <span class="text-muted fst-italic"
+                                                                    th:if="${item.note != null}"> -
+                                                                    [[${item.note}]]</span>
+                                                            </td>
+                                                            <td class="text-end"
+                                                                th:text="${item.quantity + ' ' + item.unit}">10 vien
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+
+                                        <!-- Attachments / Images -->
+                                        <div class="col-12"
+                                            th:if="${record.attachments != null and !record.attachments.empty}">
+                                            <h6 class="fw-bold small text-uppercase text-muted border-bottom pb-2 mb-3">
+                                                Images & Docs</h6>
+                                            <div class="d-flex gap-2 overflow-auto pb-2">
+                                                <div th:each="file : ${record.attachments}" class="position-relative">
+                                                    <a th:href="@{${file.filePath}}" target="_blank">
+                                                        <img th:if="${file.fileType.startsWith('image')}"
+                                                            th:src="@{${file.filePath}}"
+                                                            class="rounded shadow-sm border"
+                                                            style="height: 100px; min-width: 100px; object-fit: cover;">
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script th:inline="javascript">
+                /*<![CDATA[*/
+                const medicalHistory = /*[[${history}]]*/[];
+                /*]]>*/
+
+                if (medicalHistory && medicalHistory.length > 0) {
+                    const weightData = medicalHistory
+                        .filter(r => r.weight != null && r.weight > 0)
+                        .sort((a, b) => new Date(a.visitDate) - new Date(b.visitDate))
+                        .map(r => ({
+                            x: new Date(r.visitDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }),
+                            y: r.weight
+                        }));
+
+                    const ctx = document.getElementById('weightChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: weightData.map(d => d.x),
+                            datasets: [{
+                                label: 'Weight (kg)',
+                                data: weightData.map(d => d.y),
+                                borderColor: '#0d6efd',
+                                backgroundColor: 'rgba(13, 110, 253, 0.12)',
+                                borderWidth: 2,
+                                tension: 0.35,
+                                fill: true,
+                                pointRadius: 3
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: { legend: { display: false } },
+                            scales: { y: { beginAtZero: false }, x: { display: true } }
+                        }
+                    });
+                } else {
+                    document.getElementById('weightChart').parentElement.style.display = 'none';
+                }
+            </script>
+
+        </div>
+    </main>
+    <!-- END MAIN CONTENT -->
+
+    <!-- GLOBAL FOOTER EMBEDDED -->
+    <footer class="bg-dark text-white pt-5 pb-3 mt-auto">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <h4 class="fw-bold mb-3 text-primary"><i class="fas fa-paw me-2"></i>PetCare Clinic</h4>
+                    <p class="text-light opacity-75 small">
+                        We are dedicated to providing the best medical care for your beloved pets.
+                    </p>
+                    <div class="d-flex gap-3 mt-3">
+                        <a href="#" class="text-white fs-5"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-white fs-5"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-white fs-5"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="fw-bold mb-3">Quick Links</h5>
+                    <ul class="list-unstyled opacity-75">
+                        <li class="mb-2"><a href="/" class="text-white text-decoration-none">Home</a></li>
+                        <li class="mb-2"><a href="/about" class="text-white text-decoration-none">About Us</a></li>
+                        <li class="mb-2"><a href="/services" class="text-white text-decoration-none">Services</a></li>
+                        <li class="mb-2"><a href="/contact" class="text-white text-decoration-none">Contact</a></li>
+                    </ul>
+                </div>
+                <!-- Additional columns skipped for brevity as requested by succinct style -->
+            </div>
+            <hr class="my-4 border-secondary">
+            <div class="text-center">
+                <p class="mb-0 small opacity-75">&copy; 2025 PetCare Vet Clinic. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

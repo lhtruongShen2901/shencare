@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: main(~{::section})}">
+    <head><title>Pharmacy Inventory - VetClinic</title></head>
+    <body>
+        <section class="p-0">
+            <style>
+                .inventory-scope {
+                    font-family: 'Manrope', sans-serif;
+                    color: #111827;
+                }
+                .table td {
+                    color: #111827 !important;
+                    font-weight: 700 !important;
+                    border-bottom: 1px solid #e5e7eb;
+                }
+                .table th {
+                    background-color: #f9fafb;
+                    color: #374151 !important;
+                    font-weight: 800;
+                    text-transform: uppercase;
+                    font-size: 0.72rem;
+                    letter-spacing: 0.05em;
+                }
+                .table-img {
+                    width: 52px;
+                    height: 52px;
+                    object-fit: cover;
+                    border-radius: 10px;
+                    border: 2px solid #e0f2e9;
+                    background: #fff;
+                }
+                .price-text {
+                    color: #dc2626 !important;
+                    font-size: 0.95rem;
+                    font-weight: 900 !important;
+                }
+                .badge-stock {
+                    padding: 0.5rem 0.8rem;
+                    font-weight: 800;
+                    border-radius: 2rem;
+                    border: 1px solid transparent;
+                    display: inline-block;
+                    min-width: 90px;
+                    text-align: center;
+                }
+                .stock-warning {
+                    background-color: #fef2f2;
+                    color: #b91c1c;
+                    border-color: #fecaca;
+                }
+                .stock-safe {
+                    background-color: #f0fdf4;
+                    color: #166534;
+                    border-color: #bbf7d0;
+                }
+                .nav-pills .nav-link {
+                    color: #4b5563;
+                    border-radius: 12px;
+                    padding: 10px 20px;
+                    transition: all 0.3s;
+                    font-weight: 700;
+                }
+                .nav-pills .nav-link.active {
+                    background-color: #10b981 !important;
+                    color: white !important;
+                    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+                }
+            </style>
+
+            <div class="inventory-scope p-4 bg-[#f8fafc] min-h-screen">
+                <div class="row g-3 align-items-center mb-4 bg-white p-3 rounded-4 shadow-sm border border-[#e0f2e9]">
+                    <div class="col-md-4 d-flex align-items-center gap-3">
+                        <div class="bg-[#13ec5b] text-white rounded-3 p-2 shadow-lg"><i class="fas fa-boxes fa-2x"></i></div>
+                        <div>
+                            <h4 class="mb-0 fw-black uppercase tracking-tighter">Pharmacy Inventory</h4>
+                            <small class="text-muted font-bold">Advanced Filtering & QA/QC</small>
+                        </div>
+                    </div>
+                    <div class="col-md-8 text-end d-flex gap-2 justify-content-end">
+                        <button class="btn btn-outline-dark fw-bold rounded-3" data-bs-toggle="modal" data-bs-target="#categoryManageModal"><i class="fas fa-tags me-1"></i>GROUPS</button>
+                        <button class="btn btn-primary fw-black rounded-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#importModal"><i class="fas fa-file-import me-1"></i>IMPORT</button>
+                        <button class="btn btn-success fw-black rounded-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#createModal"><i class="fas fa-plus me-1"></i>ADD NEW</button>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-body p-3">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
+                                    <input type="text" id="quickSearch" class="form-control border-start-0 py-2 fw-bold" placeholder="Search by name, ingredient, or SKU..." onkeyup="runFilters()">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <select id="categoryFilter" class="form-select py-2 fw-bold" onchange="runFilters()">
+                                    <option value="all">-- All Categories --</option>
+                                    <option th:each="cat : ${categories}" th:value="${cat.categoryName}" th:text="${cat.categoryName}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-light w-100 py-2 fw-bold border" onclick="resetFilters()">
+                                    <i class="fas fa-undo me-1"></i> RESET
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="nav nav-pills mb-4 bg-white p-2 rounded-4 shadow-sm border w-fit" id="inventoryTabs">
+                    <li class="nav-item">
+                        <button class="nav-link active fw-bold" onclick="setTab(this, 'all')">All Items</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link fw-bold" onclick="setTab(this, 'available')">In Stock</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link fw-bold" onclick="setTab(this, 'new')">Pending Import</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link fw-bold" onclick="setTab(this, 'inactive')">Discontinued</button>
+                    </li>
+                </ul>
+
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" id="mainTable">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">Medicine / Concentration</th>
+                                    <th>SKU / Reg No</th>
+                                    <th>Category</th>
+                                    <th class="text-end">Unit Price</th>
+                                    <th class="text-center">Stock Level</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="m : ${medicines}" 
+                                    th:attr="data-stock=${m.stockQuantity ?: 0}, data-active=${m.isActive}, data-cat=${m.category?.categoryName ?: 'Unknown'}"
+                                    th:classappend="${!m.isActive} ? 'opacity-60 bg-light' : ''">
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img th:src="${(m.imageUrl != null && m.imageUrl != '') ? '/uploads/product-photos/' + m.imageUrl : 'https://placehold.co/100x100?text=PILL'}" class="table-img border shadow-sm">
+                                            <div>
+                                                <div class="fw-black text-primary item-name" th:text="${m.medicineName}"></div>
+                                                <div class="small text-muted font-bold item-generic">
+                                                    [[${m.genericName ?: 'N/A'}]] - <span class="text-danger">[[${m.concentration ?: ''}]]</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <code class="fw-bold text-dark d-block" th:text="${m.skuCode ?: '---'}"></code>
+                                        <small class="text-muted" th:text="${'Reg: ' + (m.registrationNumber ?: '---')}"></small>
+                                    </td>
+                                    <td><span class="badge bg-light text-dark border px-3 py-2" th:text="${m.category?.categoryName ?: 'Unknown'}"></span></td>
+                                    <td class="text-end">
+                                        <div class="price-text">[[${#numbers.formatDecimal(m.pricePill ?: 0, 0, 'COMMA', 0, 'POINT')}]]đ /[[${m.unitPill ?: 'Pill'}]]</div>
+                                        <small class="text-muted fw-bold">Box: [[${#numbers.formatDecimal(m.priceBox ?: 0, 0, 'COMMA', 0, 'POINT')}]]đ</small>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge-stock shadow-sm" 
+                                              th:classappend="${(m.stockQuantity ?: 0) <= (m.minStockLevel ?: 0) ? 'stock-warning' : 'stock-safe'}"
+                                              th:text="${(m.stockQuantity ?: 0) + ' ' + (m.unitPill ?: 'Pill')}"></span>
+                                        <div th:if="${(m.stockQuantity ?: 0) == 0}" class="small text-danger fw-bold mt-1">NEW ITEM</div>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="btn-group border rounded-xl overflow-hidden shadow-sm bg-white">
+                                            <button class="btn btn-white text-info px-3" th:onclick="'viewBatchDetails(' + ${m.medicineId} + ')'" title="View Batches"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-white text-primary px-3 border-start" th:attr="data-id=${m.medicineId}" onclick="openEditMedicineModal(this)" title="Edit"><i class="fas fa-edit"></i></button>
+                                            <a th:href="@{'/admin/inventory/toggle-status/' + ${m.medicineId}}" class="btn btn-white text-danger border-start px-3" onclick="return confirm('Toggle status?')">
+                                                <i th:class="${m.isActive ? 'fas fa-power-off' : 'fas fa-play'}"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div th:replace="~{admin/inventory/modals :: inventoryModals}"></div>
+
+            <script th:inline="javascript">
+                let currentTab = 'all';
+
+                function setTab(element, tabName) {
+                    currentTab = tabName;
+
+                    // 1. Xóa class 'active' khỏi tất cả các buttons trong danh sách tabs
+                    const allTabs = document.querySelectorAll('#inventoryTabs .nav-link');
+                    allTabs.forEach(tab => tab.classList.remove('active'));
+
+                    // 2. Thêm class 'active' vào button vừa được nhấn
+                    element.classList.add('active');
+
+                    // 3. Thực hiện lọc bảng dữ liệu
+                    runFilters();
+                }
+
+                function runFilters() {
+                    const searchText = document.getElementById("quickSearch").value.toLowerCase();
+                    const catFilter = document.getElementById("categoryFilter").value;
+                    const rows = document.querySelectorAll("#mainTable tbody tr");
+
+                    rows.forEach(row => {
+                        const name = row.querySelector(".item-name").innerText.toLowerCase();
+                        const generic = row.querySelector(".item-generic").innerText.toLowerCase();
+                        const sku = row.cells[1].innerText.toLowerCase();
+                        const category = row.getAttribute('data-cat');
+                        const stock = parseInt(row.getAttribute('data-stock'));
+                        const isActive = row.getAttribute('data-active') === 'true';
+
+                        // Logic lọc kết hợp
+                        let matchesSearch = name.includes(searchText) || generic.includes(searchText) || sku.includes(searchText);
+                        let matchesCat = (catFilter === 'all' || category === catFilter);
+                        let matchesTab = false;
+
+                        if (currentTab === 'all')
+                            matchesTab = true;
+                        else if (currentTab === 'available')
+                            matchesTab = (stock > 0 && isActive);
+                        else if (currentTab === 'new')
+                            matchesTab = (stock === 0 && isActive);
+                        else if (currentTab === 'inactive')
+                            matchesTab = (!isActive);
+
+                        // Hiển thị hoặc ẩn dòng
+                        row.style.display = (matchesSearch && matchesCat && matchesTab) ? "" : "none";
+                    });
+                }
+
+                function resetFilters() {
+                    // Reset Search Input
+                    document.getElementById("quickSearch").value = "";
+                    // Reset Category Select
+                    document.getElementById("categoryFilter").value = "all";
+                    // Reset về Tab All Items và cập nhật CSS
+                    const firstTab = document.querySelector('#inventoryTabs .nav-link');
+                    setTab(firstTab, 'all');
+                }
+
+                // --- AJAX FUNCTIONS ---
+                function openEditMedicineModal(btn) {
+                    const id = btn.getAttribute('data-id');
+                    fetch(`/admin/inventory/api/details/${id}`).then(res => res.json()).then(m => {
+                        document.getElementById('edit_medicineId').value = m.medicineId;
+                        document.getElementById('edit_name').value = m.medicineName;
+                        document.getElementById('edit_generic').value = m.genericName || '';
+                        document.getElementById('edit_concentration').value = m.concentration || '';
+                        document.getElementById('edit_registration').value = m.registrationNumber || '';
+                        document.getElementById('edit_sku').value = m.skuCode || '';
+                        document.getElementById('edit_unitBox').value = m.unitBox || 'Box';
+                        document.getElementById('edit_unitBlister').value = m.unitBlister || 'Blister';
+                        document.getElementById('edit_unitPill').value = m.unitPill || 'Pill';
+                        document.getElementById('edit_factorBoxToBlister').value = m.factorBoxToBlister || 1;
+                        document.getElementById('edit_factorBlisterToPill').value = m.factorBlisterToPill || 1;
+                        document.getElementById('edit_priceBox').value = m.priceBox || 0;
+                        document.getElementById('edit_priceBlister').value = m.priceBlister || 0;
+                        document.getElementById('edit_pricePill').value = m.pricePill || 0;
+                        document.getElementById('edit_min').value = m.minStockLevel || 0;
+                        if (m.category)
+                            document.getElementById('edit_category').value = m.category.categoryId;
+                        new bootstrap.Modal(document.getElementById('editModal')).show();
+                    });
+                }
+
+                function viewBatchDetails(medicineId) {
+                    const modal = new bootstrap.Modal(document.getElementById('batchDetailModal'));
+                    const content = document.getElementById('batchContent');
+                    content.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-success"></div></div>';
+                    modal.show();
+                    fetch(`/admin/inventory/api/batches/${medicineId}`).then(res => res.json()).then(data => {
+                        if (!data || data.length === 0) {
+                            content.innerHTML = '<div class="alert alert-warning text-center">No active stock!</div>';
+                            return;
+                        }
+                        let html = `<table class="table table-sm table-bordered">
+                                        <thead class="table-light"><tr><th>Batch No</th><th>Expiry</th><th>Stock</th><th>Status</th></tr></thead><tbody>`;
+                        data.forEach(b => {
+                            const isExp = new Date(b.expiryDate) < new Date();
+                            html += `<tr><td>${b.batchNumber}</td><td>${new Date(b.expiryDate).toLocaleDateString()}</td><td class="text-center">${b.remainingQuantity}</td><td><span class="badge ${isExp ? 'bg-danger' : 'bg-success'}">${isExp ? 'EXPIRED' : 'OK'}</span></td></tr>`;
+                        });
+                        content.innerHTML = html + '</tbody></table>';
+                    });
+                }
+            </script>
+        </section>
+    </body>
+</html>

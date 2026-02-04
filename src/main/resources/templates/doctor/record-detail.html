@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: main(~{::content})}">
+
+<head>
+    <title>Medical Record Detail</title>
+</head>
+
+<body>
+    <div th:fragment="content">
+
+        <style>
+            :root {
+                --bg: #f9fbfd;
+                --card-bg: #ffffff;
+                --text-main: #0f172a;
+                --text-muted: #64748b;
+                --border-soft: #e5e7eb;
+                --primary: #2563eb;
+                --success: #16a34a;
+                --warning: #d97706;
+            }
+
+            .main-content {
+                background: var(--bg);
+            }
+
+            .card-detail {
+                background: var(--card-bg);
+                border-radius: 16px;
+                border: 1px solid var(--border-soft);
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+            }
+
+            .card-header-custom {
+                background: transparent;
+                border-bottom: 1px solid var(--border-soft);
+                padding: 1rem 1.25rem;
+                font-size: 1rem;
+                font-weight: 600;
+                color: var(--text-main);
+                display: flex;
+                align-items: center;
+                gap: .5rem;
+            }
+
+            .card-header-custom i {
+                color: var(--primary);
+            }
+
+            .vital-card {
+                border-radius: 14px;
+                padding: 1.25rem;
+                text-align: center;
+                background: linear-gradient(180deg, #fff, #f8fafc);
+                border: 1px solid var(--border-soft);
+            }
+
+            .vital-label {
+                font-size: .7rem;
+                font-weight: 700;
+                letter-spacing: .08em;
+                color: var(--text-muted);
+                text-transform: uppercase;
+            }
+
+            .vital-value {
+                font-size: 1.75rem;
+                font-weight: 800;
+                color: var(--text-main);
+            }
+
+            .vital-unit {
+                font-size: .8rem;
+                color: var(--text-muted);
+            }
+
+            .section-box {
+                background: #f8fafc;
+                border-radius: 12px;
+                padding: 1rem 1.25rem;
+                border-left: 4px solid var(--primary);
+            }
+
+            .section-warning {
+                border-left-color: var(--warning);
+            }
+
+            .section-success {
+                border-left-color: var(--success);
+            }
+
+            .table-custom th {
+                font-size: .7rem;
+                letter-spacing: .08em;
+                text-transform: uppercase;
+                color: var(--text-muted);
+                background: #f8fafc;
+            }
+
+            .table-custom td {
+                font-size: .95rem;
+                vertical-align: middle;
+            }
+
+            .billing-row {
+                display: flex;
+                justify-content: space-between;
+                padding: .5rem 0;
+            }
+
+            .billing-total {
+                margin-top: 1rem;
+                padding: 1rem 1.25rem;
+                background: linear-gradient(135deg, #ecfeff, #f0fdf4);
+                border-radius: 14px;
+                border: 1px dashed #86efac;
+            }
+
+            .billing-total span:last-child {
+                font-size: 2rem;
+                font-weight: 800;
+                color: var(--success);
+            }
+
+            /* Print */
+            @media print {
+
+                .no-print,
+                .sidebar {
+                    display: none !important;
+                }
+
+                .main-content {
+                    margin: 0;
+                    background: #fff;
+                }
+
+                .card-detail {
+                    box-shadow: none;
+                }
+            }
+        </style>
+
+        <div class="container-fluid py-4">
+
+            <!-- HEADER -->
+            <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+                <div>
+                    <a th:href="@{/doctor/dashboard}" class="text-muted small text-decoration-none">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
+                    </a>
+                    <h3 class="fw-bold mt-1">
+                        Medical Record <span class="text-primary">#[[${record.recordId}]]</span>
+                    </h3>
+                </div>
+                <button onclick="window.print()" class="btn btn-dark rounded-pill px-4 fw-bold">
+                    <i class="fas fa-print me-2"></i> Print
+                </button>
+            </div>
+
+            <div class="row g-4">
+
+                <!-- LEFT -->
+                <div class="col-lg-4">
+
+                    <!-- PATIENT -->
+                    <div class="card card-detail mb-4">
+                        <div class="card-header-custom">
+                            <i class="fas fa-paw"></i> Patient Information
+                        </div>
+                        <div class="card-body text-center p-4">
+                            <img th:src="${booking.pet.avatarUrl != null ? '/pet-photos/' + booking.pet.avatarUrl : 'https://placehold.co/120?text=' + booking.pet.petName}"
+                                class="rounded-circle mb-3" style="width:120px;height:120px;object-fit:cover;">
+                            <h4 class="fw-bold mb-0">[[${booking.pet.petName}]]</h4>
+                            <div class="text-muted small mb-3">
+                                [[${booking.pet.species}]] • [[${booking.pet.breed}]]
+                            </div>
+
+                            <div class="d-flex justify-content-center gap-2 mb-3">
+                                <span class="badge bg-primary-subtle text-primary rounded-pill">
+                                    [[${booking.pet.sex == 'M' ? 'Male' : 'Female'}]]
+                                </span>
+                                <span class="badge bg-warning-subtle text-warning rounded-pill">
+                                    [[${booking.pet.ageInMonths}]] months
+                                </span>
+                            </div>
+
+                            <div class="text-start section-box mt-4">
+                                <div class="fw-semibold mb-2">Owner</div>
+                                <div class="fw-bold">[[${booking.customer.fullName}]]</div>
+                                <div class="small text-muted">[[${booking.customer.phoneNumber}]]</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VITAL -->
+                    <div class="card card-detail mb-4">
+                        <div class="card-header-custom">
+                            <i class="fas fa-heartbeat"></i> Vital Signs
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <div class="vital-card">
+                                        <div class="vital-label">Weight</div>
+                                        <div class="vital-value">[[${record.weight}]]<span class="vital-unit">kg</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="vital-card">
+                                        <div class="vital-label">Temp</div>
+                                        <div class="vital-value">[[${record.temperature}]]<span
+                                                class="vital-unit">°C</span></div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="vital-card">
+                                        <div class="vital-label">Heart Rate</div>
+                                        <div class="vital-value">[[${record.heartRate ?: '--'}]]<span
+                                                class="vital-unit">bpm</span></div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="vital-card">
+                                        <div class="vital-label">CRT</div>
+                                        <div class="vital-value">[[${record.capillaryRefillTime ?: '--'}]]<span
+                                                class="vital-unit">s</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BILLING -->
+                    <div class="card card-detail">
+                        <div class="card-header-custom">
+                            <i class="fas fa-file-invoice-dollar"></i> Billing Summary
+                        </div>
+                        <div class="card-body p-4" th:with="svc=${record.servicePriceAtTime ?: 0},
+                  medTotal=${record.prescriptionItems != null ? #aggregates.sum(record.prescriptionItems.![totalPrice]) : 0},
+                  total=${svc + (medTotal ?: 0)}">
+
+                            <!-- SERVICES -->
+                            <h6 class="small fw-bold text-muted text-uppercase mb-2"
+                                style="font-size: 0.75rem; letter-spacing: 0.05em;">Services</h6>
+                            <div class="billing-row">
+                                <span class="text-dark">[[${booking.service.serviceName}]]</span>
+                                <span class="fw-bold">[[${#numbers.formatDecimal(svc,0,'COMMA',0,'POINT')}]] đ</span>
+                            </div>
+
+                            <!-- Additional Services (if any) -->
+                            <div th:if="${record.serviceUsages != null}" th:each="usage : ${record.serviceUsages}"
+                                class="billing-row">
+                                <span class="text-dark">[[${usage.service.serviceName}]] <small
+                                        class="text-muted">x[[${usage.quantity}]]</small></span>
+                                <span class="fw-bold">[[${#numbers.formatDecimal(usage.priceAtTime *
+                                    usage.quantity,0,'COMMA',0,'POINT')}]] đ</span>
+                            </div>
+
+                            <hr class="my-3 border-light">
+
+                            <!-- MEDICINES -->
+                            <h6 class="small fw-bold text-muted text-uppercase mb-2"
+                                style="font-size: 0.75rem; letter-spacing: 0.05em;">Medicines</h6>
+
+                            <div th:if="${record.prescriptionItems == null or record.prescriptionItems.empty}"
+                                class="text-muted small fst-italic mb-2">
+                                No medicines prescribed.
+                            </div>
+
+                            <div th:each="p : ${record.prescriptionItems}" class="billing-row">
+                                <span class="text-dark">[[${p.medicineName}]] <small
+                                        class="text-muted">x[[${p.quantity}]]</small></span>
+                                <span class="fw-bold">[[${#numbers.formatDecimal(p.totalPrice,0,'COMMA',0,'POINT')}]]
+                                    đ</span>
+                            </div>
+
+                            <!-- MEDICINE TOTAL LINE (Optional, but good for clarity if many items) -->
+                            <div class="billing-row mt-2 pt-2 border-top border-dashed"
+                                th:if="${record.prescriptionItems != null and !record.prescriptionItems.empty}">
+                                <span class="text-muted small">Medicine Subtotal</span>
+                                <span class="fw-bold small">[[${#numbers.formatDecimal(medTotal,0,'COMMA',0,'POINT')}]]
+                                    đ</span>
+                            </div>
+
+                            <!-- GRAND TOTAL -->
+                            <div class="billing-total d-flex justify-content-between align-items-center mt-3">
+                                <span class="text-uppercase fw-bold text-dark">Total Amount</span>
+                                <span
+                                    class="text-success fs-4 fw-bold">[[${#numbers.formatDecimal(total,0,'COMMA',0,'POINT')}]]
+                                    đ</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT -->
+                <div class="col-lg-8">
+
+                    <!-- CLINICAL -->
+                    <div class="card card-detail mb-4">
+                        <div class="card-header-custom">
+                            <i class="fas fa-stethoscope"></i> Clinical Findings
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="mb-3">
+                                <label class="small fw-semibold text-muted">Symptoms</label>
+                                <div class="section-box section-warning fst-italic">
+                                    [[${record.symptoms}]]
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="small fw-semibold text-muted">Diagnosis</label>
+                                <div class="section-box section-success fw-bold">
+                                    [[${record.diagnosis}]]
+                                </div>
+                            </div>
+
+                            <div th:if="${record.doctorNotes}">
+                                <label class="small fw-semibold text-muted">Doctor Notes</label>
+                                <div class="section-box">
+                                    [[${record.doctorNotes}]]
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PRESCRIPTION -->
+                    <div class="card card-detail"
+                        th:if="${record.prescriptionItems != null and !record.prescriptionItems.empty}">
+                        <div class="card-header-custom">
+                            <i class="fas fa-capsules"></i> Prescription
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-custom mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Medicine</th>
+                                        <th class="text-center">Qty</th>
+                                        <th>Unit</th>
+                                        <th>Instruction</th>
+                                        <th class="text-end">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="p : ${record.prescriptionItems}">
+                                        <td class="fw-bold">[[${p.medicineName}]]</td>
+                                        <td class="text-center">[[${p.quantity}]]</td>
+                                        <td>[[${p.unit}]]</td>
+                                        <td class="fst-italic small">[[${p.dosage}]]</td>
+                                        <td class="text-end fw-bold">
+                                            [[${#numbers.formatDecimal(p.totalPrice,0,'COMMA',0,'POINT')}]] đ
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

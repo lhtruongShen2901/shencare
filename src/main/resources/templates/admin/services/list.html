@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: main(~{::section})}">
+
+<head>
+    <title>Medical Service Management</title>
+</head>
+
+<body>
+    <section>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-0 text-dark">Service List</h3>
+                <p class="text-muted small mb-0">Manage flexible price lists and medical specialty configurations.</p>
+            </div>
+            <a href="/admin/services/create" class="btn btn-primary shadow-sm px-4 fw-bold">
+                <i class="fas fa-plus me-2"></i>Create New Service
+            </a>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4">
+            <i class="fas fa-check-circle me-2"></i>[[${successMessage}]]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${warningMessage}" class="alert alert-warning alert-dismissible fade show border-0 shadow-lg mb-4"
+            style="border-left: 5px solid #ffc107; background-color: #fff9e6;">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-exclamation-triangle me-3 fa-2x text-warning"></i>
+                <div>
+                    <strong class="text-dark uppercase" style="font-size: 0.85rem;">System Notification</strong><br />
+                    <span class="text-dark fw-bold" th:text="${warningMessage}"></span>
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4">
+            <i class="fas fa-exclamation-triangle me-2"></i>[[${errorMessage}]]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <ul class="nav nav-tabs mb-0 border-bottom-0">
+            <li class="nav-item">
+                <a class="nav-link"
+                    th:classappend="${currentStatus == true ? 'active fw-bold text-success' : 'text-muted'}"
+                    th:href="@{/admin/services(status=true, keyword=${keyword})}">
+                    <th:block th:text="' Active (Selling)'"></th:block>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link"
+                    th:classappend="${currentStatus == false ? 'active fw-bold text-danger' : 'text-muted'}"
+                    th:href="@{/admin/services(status=false, keyword=${keyword})}">
+                    <th:block th:text="' Discontinued'"></th:block>
+                </a>
+            </li>
+        </ul>
+
+        <div class="card shadow-sm border-0" style="border-radius: 0 0.5rem 0.5rem 0.5rem;">
+            <div class="card-header bg-white py-3 border-bottom border-light">
+                <form th:action="@{/admin/services}" method="get" class="row g-2 align-items-center">
+                    <input type="hidden" name="status" th:value="${currentStatus}">
+                    <div class="col-md-6 col-lg-5">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i
+                                    class="fas fa-search text-muted"></i></span>
+                            <input type="text" name="keyword" class="form-control bg-light border-0 shadow-none"
+                                placeholder="Search service name, code or category..." th:value="${keyword}">
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-dark px-4 fw-bold">Filter</button>
+                        <a th:href="@{/admin/services(status=${currentStatus})}" class="btn btn-light border"
+                            title="Xóa lọc">
+                            <i class="fas fa-undo"></i>
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-secondary small">
+                            <tr>
+                                <th class="ps-4" style="width: 100px;">Image</th>
+                                <th>Service Info</th>
+                                <th style="width: 220px;">Price Config</th>
+                                <th style="width: 120px;">Duration</th>
+                                <th style="width: 150px;">Status</th>
+                                <th class="text-end pe-4" style="width: 180px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s : ${services}">
+                                <td class="ps-4">
+                                    <div class="image-wrapper rounded border shadow-sm overflow-hidden"
+                                        style="width: 70px; height: 50px;">
+                                        <img th:if="${s.imageUrl}"
+                                            th:src="@{'/uploads/service-photos/' + ${s.imageUrl}}" class="w-100 h-100"
+                                            style="object-fit: cover;"
+                                            onerror="this.src='https://placehold.co/70x50?text=PetCare'">
+                                        <div th:unless="${s.imageUrl}"
+                                            class="w-100 h-100 bg-light d-flex align-items-center justify-content-center text-muted">
+                                            <i class="fas fa-briefcase-medical opacity-50"></i>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-primary" th:text="${s.serviceName}">Tên Dịch Vụ</div>
+                                    <div class="small text-muted mt-1 d-flex align-items-center">
+                                        <span class="badge bg-light text-dark border-0 fw-normal">
+                                            <i class="fas fa-layer-group me-1 text-secondary"></i>
+                                            <span
+                                                th:text="${s.category != null ? s.category.categoryName : 'Uncategorized'}"></span>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark fs-6">
+                                        [[${#numbers.formatDecimal(s.price, 0, 'COMMA', 0, 'POINT')}]] <small
+                                            class="text-muted">đ</small>
+                                    </div>
+                                    <div th:if="${s.priceList != null and !s.priceList.isEmpty()}" class="mt-1">
+                                        <span class="badge rounded-pill bg-primary-light text-primary x-small">
+                                            <i class="fas fa-magic me-1"></i>Flexible Pricing
+                                        </span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="text-secondary small">
+                                        <i class="far fa-clock me-1 text-warning"></i> [[${s.durationMinutes}]] mins
+                                    </div>
+                                </td>
+                                <td>
+                                    <span th:if="${s.isActive}"
+                                        class="badge rounded-pill bg-success-light text-success px-3">
+                                        <i class="fas fa-check-circle me-1"></i>Active
+                                    </span>
+                                    <span th:unless="${s.isActive}"
+                                        class="badge rounded-pill bg-secondary-light text-secondary px-3">
+                                        <i class="fas fa-pause-circle me-1"></i>Paused
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group shadow-sm rounded border">
+                                        <a th:href="@{'/admin/services/edit/' + ${s.serviceId}}"
+                                            class="btn btn-sm btn-white border-0 text-primary" title="Chỉnh sửa">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+
+                                        <form th:action="@{'/admin/services/toggle/' + ${s.serviceId}}" method="post"
+                                            class="d-inline border-start border-end">
+                                            <button type="submit" class="btn btn-sm btn-white border-0 text-warning"
+                                                th:title="${s.isActive ? 'Tạm dừng' : 'Kích hoạt'}"
+                                                th:onclick="|return confirm('Toggle service status?')|">
+                                                <i th:class="${s.isActive ? 'fas fa-pause' : 'fas fa-play'}"></i>
+                                            </button>
+                                        </form>
+
+                                        <form th:action="@{'/admin/services/delete/' + ${s.serviceId}}" method="post"
+                                            class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-white border-0 text-danger"
+                                                title="Xóa vĩnh viễn"
+                                                onclick="return confirm('Note: You can only delete services that have never been used. Continue?')">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${services.empty}">
+                                <td colspan="6" class="text-center py-5 border-0">
+                                    <img src="https://cdn-icons-png.flaticon.com/512/7486/7486744.png" width="80"
+                                        class="opacity-25 mb-3">
+                                    <p class="text-muted fw-medium">No services found matching your search.</p>
+                                    <a th:href="@{/admin/services/create}" class="btn btn-sm btn-primary px-4">Create
+                                        New</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        /* Custom Pastel Theme */
+        .bg-success-light {
+            background-color: #e8f5e9;
+        }
+
+        .bg-secondary-light {
+            background-color: #f5f5f5;
+        }
+
+        .bg-primary-light {
+            background-color: #e3f2fd;
+        }
+
+        .btn-white {
+            background-color: #fff;
+        }
+
+        .btn-white:hover {
+            background-color: #f8f9fa;
+        }
+
+        .x-small {
+            font-size: 0.65rem;
+            padding: 0.2rem 0.5rem;
+        }
+
+        .table>thead th {
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.5px;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+
+        .table>tbody td {
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            border-color: #f1f3f4;
+        }
+
+        .image-wrapper {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+        }
+
+        /* Hover effect for row */
+        .table-hover tbody tr:hover {
+            background-color: rgba(19, 236, 91, 0.03) !important;
+            cursor: default;
+        }
+    </style>
+</body>
+
+</html>

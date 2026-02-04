@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+    th:fragment="main(content)">
+
+<head>
+    <meta charset="UTF-8">
+    <title>PetCare System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+
+<body>
+
+    <div class="sidebar d-flex flex-column">
+        <a href="/" class="brand"><i class="fas fa-paw me-2"></i>PetCare</a>
+
+        <ul class="nav flex-column mb-auto">
+            <div sec:authorize="hasAuthority('ADMIN')">
+                <li class="nav-item">
+                    <a href="/admin/dashboard" class="nav-link"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/users" class="nav-link">
+                        <i class="fas fa-users-cog me-2"></i>HR Management
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/categories" class="nav-link"><i class="fas fa-layer-group me-2"></i>Categories</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/services" class="nav-link"><i class="fas fa-briefcase-medical me-2"></i>Service
+                        Management</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/suppliers" class="nav-link">
+                        <i class="fas fa-truck-field me-2"></i>Suppliers
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/inventory" class="nav-link">
+                        <i class="fas fa-boxes me-2"></i>Inventory
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="/admin/reports" class="nav-link"><i class="fas fa-chart-line me-2"></i>Reports</a>
+                </li>
+            </div>
+
+            <div sec:authorize="hasAuthority('DOCTOR')">
+                <li class="nav-item">
+                    <a href="/doctor/dashboard" class="nav-link"><i class="fas fa-stethoscope me-2"></i>Clinic
+                        Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/doctor/records" class="nav-link"><i class="fas fa-file-medical me-2"></i>Patient
+                        Records</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/inventory" class="nav-link text-warning">
+                        <i class="fas fa-boxes me-2"></i>Pharmacy & Inventory
+                    </a>
+                </li>
+            </div>
+
+            <div sec:authorize="hasAuthority('RECEPTIONIST')">
+                <li class="nav-item">
+                    <a th:href="@{/receptionist/dashboard}" class="nav-link">
+                        <i class="fas fa-desktop me-2"></i>Overview
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a th:href="@{/receptionist/customers}" class="nav-link">
+                        <i class="fas fa-users me-2"></i>Customers & Pets
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/receptionist/bookings/list}">
+                        <i class="fas fa-calendar-alt me-2"></i>Appointment Management
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a th:href="@{/receptionist/bookings/create}" class="nav-link">
+                        <i class="fas fa-calendar-plus me-2"></i>New Booking
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/receptionist/bookings/list?status=WAITING_PAYMENT&view=payments" class="nav-link">
+                        <i class="fas fa-file-invoice-dollar me-2"></i>Payments
+                    </a>
+                </li>
+            </div>
+
+            <div sec:authorize="hasAuthority('CUSTOMER')">
+                <li class="nav-item">
+                    <a href="/customer/dashboard" class="nav-link"><i class="fas fa-home me-2"></i>My Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/customer/pets" class="nav-link"><i class="fas fa-paw me-2"></i>My Pets & Records</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link"><i class="fas fa-calendar-check me-2"></i>Appointments</a>
+                </li>
+            </div>
+
+            <li class="nav-item mt-3">
+                <a href="/" class="nav-link"><i class="fas fa-home me-2"></i>Home</a>
+            </li>
+        </ul>
+
+        <div class="p-3 border-top border-secondary">
+            <div class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
+                data-bs-toggle="dropdown">
+
+                <th:block th:if="${currentUser != null}">
+                    <img th:src="${currentUser.avatar != null ? '/user-photos/' + currentUser.avatar : 'https://via.placeholder.com/32'}"
+                        alt="User" width="32" height="32" class="rounded-circle me-2" style="object-fit:cover;">
+                </th:block>
+                <th:block th:unless="${currentUser != null}">
+                    <img src="https://via.placeholder.com/32" alt="Guest" width="32" height="32"
+                        class="rounded-circle me-2" style="object-fit:cover;">
+                </th:block>
+
+                <!-- SAFE USER NAME DISPLAY -->
+                <strong th:text="${currentUser != null ? currentUser.fullName : 'Guest'}">User</strong>
+            </div>
+            <ul class="dropdown-menu dropdown-menu-dark text-small shadow">
+                <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
+                <li>
+                    <hr class="dropdown-divider">
+                </li>
+                <li>
+                    <form th:action="@{/logout}" method="post">
+                        <button class="dropdown-item" type="submit">Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <!-- Alert Messages -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i><span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i><span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div th:replace="${content}"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

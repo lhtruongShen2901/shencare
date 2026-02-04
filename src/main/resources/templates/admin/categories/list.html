@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: main(~{::section})}">
+
+<head>
+    <title>Category Management</title>
+</head>
+
+<body>
+    <section>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-0 text-dark">Medical Specialties</h3>
+                <p class="text-muted small mb-0">Manage medical specialties and service categories.</p>
+            </div>
+            <a href="/admin/categories/create" class="btn btn-primary shadow-sm px-4 fw-bold">
+                <i class="fas fa-plus me-2"></i>Create New Category
+            </a>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4">
+            <i class="fas fa-check-circle me-2"></i><span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4">
+            <i class="fas fa-exclamation-triangle me-2"></i><span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <ul class="nav nav-tabs mb-0 border-bottom-0">
+            <li class="nav-item">
+                <a class="nav-link"
+                    th:classappend="${currentStatus == true ? 'active fw-bold text-success' : 'text-muted'}"
+                    th:href="@{/admin/categories(status=true, keyword=${keyword})}">
+                    <i class="fas fa-check-circle me-1"></i> Active
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link"
+                    th:classappend="${currentStatus == false ? 'active fw-bold text-danger' : 'text-muted'}"
+                    th:href="@{/admin/categories(status=false, keyword=${keyword})}">
+                    <i class="fas fa-ban me-1"></i> Inactive / Locked
+                </a>
+            </li>
+        </ul>
+
+        <div class="card shadow-sm border-0" style="border-radius: 0 0.5rem 0.5rem 0.5rem;">
+            <div class="card-header bg-white py-3 border-bottom border-light">
+                <form th:action="@{/admin/categories}" method="get" class="row g-2 align-items-center">
+                    <input type="hidden" name="status" th:value="${currentStatus}">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i
+                                    class="fas fa-search text-muted"></i></span>
+                            <input type="text" name="keyword" class="form-control bg-light border-0 shadow-none"
+                                placeholder="Search category name..." th:value="${keyword}">
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-dark px-4 fw-bold">Search</button>
+                        <a th:href="@{/admin/categories(status=${currentStatus})}" class="btn btn-light border"
+                            title="Xóa lọc">
+                            <i class="fas fa-undo"></i>
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-secondary small">
+                            <tr>
+                                <th class="ps-4" style="width: 100px;">Image</th>
+                                <th>Category Info</th>
+                                <th style="width: 150px;">Status</th>
+                                <th class="text-end pe-4" style="width: 180px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="c : ${categories}">
+                                <td class="ps-4">
+                                    <div class="cat-image-wrapper rounded border shadow-sm overflow-hidden"
+                                        style="width: 60px; height: 45px; background: #f8f9fa;">
+                                        <img th:if="${c.imageUrl}"
+                                            th:src="${#strings.startsWith(c.imageUrl, 'http') ? c.imageUrl : '/uploads/category-photos/' + c.imageUrl}"
+                                            class="w-100 h-100" style="object-fit: cover;"
+                                            onerror="this.src='https://placehold.co/60x45?text=Vet'">
+                                        <div th:unless="${c.imageUrl}"
+                                            class="w-100 h-100 d-flex align-items-center justify-content-center text-muted opacity-50">
+                                            <i class="fas fa-layer-group"></i>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark fs-6" th:text="${c.categoryName}">Tên chuyên khoa
+                                    </div>
+                                    <div class="small text-muted text-truncate" style="max-width: 400px;"
+                                        th:text="${c.description}">Mô tả ngắn...</div>
+                                </td>
+                                <td>
+                                    <span th:if="${c.isActive}"
+                                        class="badge rounded-pill bg-success-light text-success px-3">
+                                        <i class="fas fa-dot-circle me-1"></i>Active
+                                    </span>
+                                    <span th:unless="${c.isActive}"
+                                        class="badge rounded-pill bg-secondary-light text-secondary px-3">
+                                        <i class="fas fa-times-circle me-1"></i>Locked
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group shadow-sm rounded border overflow-hidden">
+                                        <a th:href="@{'/admin/categories/edit/' + ${c.categoryId}}"
+                                            class="btn btn-sm btn-white border-0 text-primary" title="Chỉnh sửa">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+
+                                        <form th:action="@{'/admin/categories/toggle/' + ${c.categoryId}}" method="post"
+                                            class="d-inline border-start border-end">
+                                            <button type="submit" class="btn btn-sm btn-white border-0 text-warning"
+                                                th:title="${c.isActive ? 'Lock category' : 'Unlock category'}"
+                                                th:onclick="|return confirm('Confirm changing category status?')|">
+                                                <i th:class="${c.isActive ? 'fas fa-eye-slash' : 'fas fa-eye'}"></i>
+                                            </button>
+                                        </form>
+
+                                        <form th:action="@{'/admin/categories/delete/' + ${c.categoryId}}" method="post"
+                                            class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-white border-0 text-danger"
+                                                title="Delete permanently"
+                                                onclick="return confirm('WARNING: You can only delete categories containing NO services. Continue?')">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${categories.empty}">
+                                <td colspan="4" class="text-center py-5 border-0">
+                                    <img src="https://cdn-icons-png.flaticon.com/512/7486/7486744.png" width="80"
+                                        class="opacity-25 mb-3">
+                                    <p class="text-muted fw-medium">No categories found matching filters.</p>
+                                    <a th:href="@{/admin/categories/create}" class="btn btn-sm btn-primary px-4">Create
+                                        Category</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        /* Pastel Theme & UI Enhancements */
+        .bg-success-light {
+            background-color: #e8f5e9;
+        }
+
+        .bg-secondary-light {
+            background-color: #f5f5f5;
+        }
+
+        .btn-white {
+            background-color: #fff;
+        }
+
+        .btn-white:hover {
+            background-color: #f8f9fa;
+        }
+
+        .table>thead th {
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.5px;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f1f3f4;
+        }
+
+        .table>tbody td {
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            border-color: #f1f3f4;
+        }
+
+        /* Hiệu ứng hover cho dòng */
+        .table-hover tbody tr:hover {
+            background-color: rgba(19, 236, 91, 0.03) !important;
+            transition: background-color 0.2s ease;
+        }
+
+        /* Đảm bảo ảnh không vỡ layout */
+        .cat-image-wrapper img {
+            transition: transform 0.3s ease;
+        }
+
+        .table-hover tbody tr:hover .cat-image-wrapper img {
+            transform: scale(1.1);
+        }
+    </style>
+</body>
+
+</html>

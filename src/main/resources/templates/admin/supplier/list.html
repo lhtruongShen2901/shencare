@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: main(~{::section})}">
+
+<head>
+    <title>Supplier & Partner Management</title>
+</head>
+
+<body>
+    <section class="p-0">
+        <style>
+            .supplier-scope {
+                font-family: 'Manrope', sans-serif;
+                color: #111827;
+            }
+
+            .table td {
+                color: #111827 !important;
+                font-weight: 700 !important;
+                border-bottom: 1px solid #e5e7eb;
+            }
+
+            .table th {
+                background-color: #f9fafb;
+                color: #374151 !important;
+                font-weight: 800;
+                text-transform: uppercase;
+                font-size: 0.75rem;
+            }
+
+            .status-inactive-row {
+                border-left: 5px solid #ef4444;
+                background-color: #fef2f2 !important;
+            }
+
+            .logo-img {
+                width: 45px;
+                height: 45px;
+                object-fit: contain;
+                border-radius: 8px;
+                border: 1px solid #e5e7eb;
+                background: #fff;
+            }
+
+            .doc-item {
+                width: 100px;
+                height: 75px;
+                object-fit: cover;
+                border-radius: 8px;
+                cursor: pointer;
+                border: 2px solid #fff;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                transition: transform 0.2s, box-shadow 0.2s;
+            }
+
+            .doc-item:hover {
+                transform: scale(1.08);
+                box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+                border-color: #10b981;
+            }
+
+            .log-container {
+                background: #f8fafc;
+                border: 1px solid #e2e8f0;
+                border-radius: 12px;
+                padding: 15px;
+                max-height: 250px;
+                overflow-y: auto;
+                white-space: pre-wrap;
+                font-size: 0.9rem;
+                line-height: 1.6;
+                color: #1e293b;
+            }
+        </style>
+
+        <div class="supplier-scope p-4">
+            <div class="row g-3 align-items-center mb-4">
+                <div class="col-md-3">
+                    <h3 class="fw-black text-[#102216] mb-0 uppercase tracking-tight fs-4">Supplier Management</h3>
+                </div>
+                <div class="col-md-5">
+                    <div class="input-group shadow-sm">
+                        <span class="input-group-text bg-white border-end-0"><i
+                                class="fas fa-search text-success"></i></span>
+                        <input type="text" id="quickSearch" class="form-control border-start-0 py-2 fw-bold"
+                            placeholder="Search name, tax code or phone..." onkeyup="instantSearch()">
+                    </div>
+                </div>
+                <div class="col-md-4 text-end d-flex gap-2">
+                    <button class="btn btn-outline-primary fw-black flex-fill rounded-3" onclick="exportToExcel()"><i
+                            class="fas fa-file-excel me-1"></i> EXPORT EXCEL</button>
+                    <button class="btn btn-success fw-black flex-fill rounded-3 shadow-lg"
+                        onclick="openModal('create')"><i class="fas fa-plus-circle me-1"></i> ADD NEW</button>
+                </div>
+            </div>
+
+            <div th:if="${successMessage}"
+                class="alert alert-success alert-dismissible fade show border-0 shadow-lg rounded-4 p-3 mb-4">
+                <i class="fas fa-check-circle me-3 fa-lg"></i><strong th:text="${successMessage}"></strong>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${errorMessage}"
+                class="alert alert-danger alert-dismissible fade show border-0 shadow-lg rounded-4 p-3 mb-4">
+                <i class="fas fa-exclamation-triangle me-3 fa-lg"></i><strong th:text="${errorMessage}"></strong>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <ul class="nav nav-pills mb-4">
+                <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill"
+                        onclick="filterByStatus('all')">ALL ([[${suppliers.size()}]])</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill"
+                        onclick="filterByStatus('active')">ACTIVE</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill"
+                        onclick="filterByStatus('inactive')">INACTIVE</button></li>
+            </ul>
+
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="supplierTable">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Logo</th>
+                                <th>Supplier Info</th>
+                                <th>Timeline</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s : ${suppliers}" th:classappend="${s.isActive} ? '' : 'status-inactive-row'"
+                                th:data-status="${s.isActive ? 'active' : 'inactive'}">
+                                <td class="ps-4">
+                                    <img th:src="${s.logoUrl != null ? '/uploads/supplier-logos/' + s.logoUrl : 'https://placehold.co/100x100?text=LOGO'}"
+                                        class="logo-img shadow-sm border">
+                                </td>
+                                <td>
+                                    <div class="fw-black fs-6 supplier-name text-primary" th:text="${s.supplierName}">
+                                    </div>
+                                    <div class="small fw-bold text-dark supplier-tax">TAX: [[${s.taxCode}]]</div>
+                                    <div class="small font-bold text-muted">Phone: <span
+                                            class="supplier-phone">[[${s.phoneNumber}]]</span></div>
+                                </td>
+                                <td>
+                                    <div class="small fw-bold text-success">Signed: [[${s.startDate != null ?
+                                        #temporals.format(s.startDate, 'dd/MM/yyyy') : 'N/A'}]]</div>
+                                    <div th:if="${!s.isActive}" class="small text-danger fw-black">Stopped:
+                                        [[${s.stopDate != null ? #temporals.format(s.stopDate, 'dd/MM/yyyy') : 'N/A'}]]
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <span
+                                        th:class="${s.isActive} ? 'badge bg-success px-3 py-2 rounded-pill shadow-sm' : 'badge bg-danger px-3 py-2 rounded-pill shadow-sm'"
+                                        th:text="${s.isActive ? 'SUPPLYING' : 'PAUSED'}"></span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group border rounded-3 overflow-hidden bg-white shadow-sm">
+                                        <button class="btn btn-white text-info px-3"
+                                            th:onclick="'viewSupplierDetails(' + ${s.supplierId} + ')'"><i
+                                                class="fas fa-eye"></i></button>
+                                        <button class="btn btn-white text-primary px-3 border-start"
+                                            onclick="openModal('edit', this)" th:data-id="${s.supplierId}"
+                                            th:data-name="${s.supplierName}" th:data-tax="${s.taxCode}"
+                                            th:data-phone="${s.phoneNumber}" th:data-email="${s.email}"
+                                            th:data-addr="${s.address}" th:data-note="${s.note}"
+                                            th:data-logo="${s.logoUrl}"><i class="fas fa-edit"></i></button>
+                                        <button class="btn btn-white text-danger border-start px-3"
+                                            th:onclick="'openStatusModal(' + ${s.supplierId} + ', ' + ${s.isActive} + ')'">
+                                            <i
+                                                th:class="${s.isActive ? 'fas fa-ban' : 'fas fa-check-circle text-success'}"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="detailModal" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content rounded-4 border-0 shadow-2xl">
+                    <div class="modal-header bg-dark text-white py-3">
+                        <h5 class="modal-title fw-black uppercase"><i class="fas fa-file-contract me-2"></i> Profile &
+                            History</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4" id="detailContent"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="supplierModal" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content border-0 rounded-4 overflow-hidden shadow-2xl">
+                    <form th:action="@{/admin/suppliers/save}" method="post" th:object="${newSupplier}"
+                        enctype="multipart/form-data">
+                        <div class="modal-header bg-success text-white py-3">
+                            <h5 class="modal-title fw-black uppercase" id="modalTitle">SUPPLIER PROFILE</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body p-4 bg-light">
+                            <input type="hidden" th:field="*{supplierId}" id="field_id">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="uppercase mb-1 small fw-black d-block">Config Logo</label>
+                                    <div
+                                        class="border-2 border-dashed border-green-200 rounded-4 p-2 text-center bg-white">
+                                        <input type="file" name="logoFile" class="d-none" id="logoInput"
+                                            onchange="previewLogo(this)">
+                                        <img id="logoPreview" src="https://placehold.co/100x100?text=Logo"
+                                            class="w-100 h-auto rounded-3 mb-2 cursor-pointer border"
+                                            onclick="document.getElementById('logoInput').click()">
+                                        <small class="text-muted d-block font-bold">Click to change</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-9">
+                                    <div class="row g-3">
+                                        <div class="col-md-7"><label class="uppercase mb-1 small fw-black">Company Name
+                                                *</label><input type="text" th:field="*{supplierName}" id="field_name"
+                                                class="form-control fw-bold" required></div>
+                                        <div class="col-md-5"><label class="uppercase mb-1 small fw-black">Tax Code
+                                                *</label><input type="text" th:field="*{taxCode}" id="field_tax"
+                                                class="form-control fw-bold" required></div>
+                                        <div class="col-md-6"><label class="uppercase mb-1 small fw-black">Phone Number
+                                                *</label><input type="text" th:field="*{phoneNumber}" id="field_phone"
+                                                class="form-control fw-bold" required></div>
+                                        <div class="col-md-6"><label class="uppercase mb-1 small fw-black">Email
+                                                *</label><input type="email" th:field="*{email}" id="field_email"
+                                                class="form-control fw-bold" required></div>
+                                        <div class="col-12"><label class="uppercase mb-1 small fw-black">Address
+                                                *</label><input type="text" th:field="*{address}" id="field_addr"
+                                                class="form-control fw-bold" required></div>
+                                    </div>
+                                </div>
+                                <div class="col-12"><label class="uppercase mb-1 small fw-black">Quick
+                                        Note</label><textarea th:field="*{note}" id="field_note"
+                                        class="form-control fw-bold" rows="2"></textarea></div>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 p-3 bg-white d-flex justify-content-between">
+                            <button type="button" class="btn btn-light px-4 fw-bold"
+                                data-bs-dismiss="modal">CANCEL</button>
+                            <button type="submit" class="btn btn-success px-5 fw-black shadow-lg">SAVE PROFILE</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="statusModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content rounded-4 border-0 shadow-2xl">
+                    <form id="statusForm" method="post" enctype="multipart/form-data">
+                        <div class="modal-header bg-dark text-white py-3">
+                            <h5 class="modal-title fw-black uppercase"><i class="fas fa-exchange-alt me-2"></i> Update
+                                Status</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body p-4">
+                            <div class="mb-3">
+                                <label class="fw-black small uppercase mb-1">Reason for change *</label>
+                                <textarea name="reason" class="form-control fw-bold" rows="3" required
+                                    placeholder="Specify reason..."></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="fw-black small uppercase mb-1">Documents (Images)</label>
+                                <input type="file" name="docFiles" class="form-control" multiple accept="image/*">
+                            </div>
+                            <div id="existingDocsWrapper" class="mt-3 d-none">
+                                <label class="fw-black small uppercase mb-1">Existing Documents:</label>
+                                <div id="statusDocGallery" class="d-flex flex-wrap gap-2"></div>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 p-3 bg-light d-flex justify-content-between">
+                            <button type="button" class="btn btn-light px-4 fw-bold"
+                                data-bs-dismiss="modal">CANCEL</button>
+                            <button type="submit" id="btnConfirmToggle"
+                                class="btn px-5 fw-black shadow-lg">CONFIRM</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/table2excel@1.0.4/dist/table2excel.min.js"></script>
+        <script th:inline="javascript">
+            function instantSearch() {
+                let input = document.getElementById("quickSearch").value.toLowerCase();
+                document.querySelectorAll("#supplierTable tbody tr").forEach(row => {
+                    let text = row.querySelector(".supplier-name").innerText.toLowerCase();
+                    row.style.display = text.includes(input) ? "" : "none";
+                });
+            }
+
+            function filterByStatus(status) {
+                document.querySelectorAll("#supplierTable tbody tr").forEach(row => {
+                    row.style.display = (status === 'all' || row.getAttribute("data-status") === status) ? "" : "none";
+                });
+            }
+
+            function openModal(mode, btn) {
+                const modalElement = document.getElementById('supplierModal');
+                const modal = new bootstrap.Modal(modalElement);
+                if (mode === 'create') {
+                    document.getElementById('modalTitle').innerText = "ADD NEW SUPPLIER";
+                    document.getElementById('field_id').value = "";
+                    modalElement.querySelector('form').reset();
+                    document.getElementById('logoPreview').src = "https://placehold.co/100x100?text=LOGO";
+                } else {
+                    document.getElementById('modalTitle').innerText = "UPDATE SUPPLIER INFO";
+                    document.getElementById('field_id').value = btn.getAttribute('data-id');
+                    document.getElementById('field_name').value = btn.getAttribute('data-name');
+                    document.getElementById('field_tax').value = btn.getAttribute('data-tax');
+                    document.getElementById('field_phone').value = btn.getAttribute('data-phone');
+                    document.getElementById('field_email').value = btn.getAttribute('data-email');
+                    document.getElementById('field_addr').value = btn.getAttribute('data-addr');
+                    document.getElementById('field_note').value = btn.getAttribute('data-note');
+                    const logo = btn.getAttribute('data-logo');
+                    document.getElementById('logoPreview').src = (logo && logo !== 'null') ? '/uploads/supplier-logos/' + logo : 'https://placehold.co/100x100?text=LOGO';
+                }
+                modal.show();
+            }
+
+            function openStatusModal(id, isActive) {
+                const modal = new bootstrap.Modal(document.getElementById('statusModal'));
+                document.getElementById('statusForm').action = `/admin/suppliers/toggle/${id}`;
+                document.getElementById('statusForm').reset();
+                document.getElementById('statusDocGallery').innerHTML = "";
+                document.getElementById('existingDocsWrapper').classList.add('d-none');
+
+                const btn = document.getElementById('btnConfirmToggle');
+                btn.className = isActive ? "btn btn-danger px-5 fw-black shadow-lg" : "btn btn-success px-5 fw-black shadow-lg";
+                btn.innerText = isActive ? "STOP COOPERATION" : "RESUME COOPERATION";
+
+                // View old docs
+                fetch(`/admin/suppliers/api/details/${id}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.documentUrls && data.documentUrls.length > 0) {
+                            document.getElementById('existingDocsWrapper').classList.remove('d-none');
+                            data.documentUrls.forEach(url => {
+                                document.getElementById('statusDocGallery').innerHTML += `<img src="/uploads/supplier-docs/${url}" class="doc-item" onclick="window.open(this.src)">`;
+                            });
+                        }
+                    });
+                modal.show();
+            }
+
+            function viewSupplierDetails(id) {
+                const modal = new bootstrap.Modal(document.getElementById('detailModal'));
+                const content = document.getElementById('detailContent');
+                content.innerHTML = '<div class="text-center py-5"><i class="fas fa-circle-notch fa-spin fa-3x text-success"></i><p class="mt-2 fw-bold">Loading...</p></div>';
+                modal.show();
+
+                fetch(`/admin/suppliers/api/details/${id}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.status === "error")
+                            throw new Error(data.message);
+                        let log = data.historyLog ? data.historyLog.replace(/✅/g, '🟢').replace(/🚫/g, '🔴') : 'No logs yet.';
+                        let docs = "";
+                        if (data.documentUrls && data.documentUrls.length > 0) {
+                            docs = `<div class="mt-4"><h6 class="fw-black uppercase border-bottom pb-2"><i class="fas fa-images me-2"></i>Documents</h6><div class="d-flex flex-wrap gap-2 mt-2">`;
+                            data.documentUrls.forEach(url => {
+                                docs += `<img src="/uploads/supplier-docs/${url}" class="doc-item shadow-sm" onclick="window.open(this.src)">`;
+                            });
+                            docs += `</div></div>`;
+                        }
+                        let orders = data.orders.length > 0 ? data.orders.map(o => `<tr><td>${o.batchNumber}</td><td>${o.date}</td><td class="text-end text-primary">${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'VND' }).format(o.total)}</td></tr>`).join('') : '<tr><td colspan="3" class="text-center">Empty</td></tr>';
+
+                        content.innerHTML = `
+                                <div class="row mb-4 bg-light p-3 rounded-4 border">
+                                    <div class="col-md-7 border-end">
+                                        <h4 class="fw-black text-primary mb-1">${data.name}</h4>
+                                        <span class="badge ${data.isActive ? 'bg-success' : 'bg-danger'} rounded-pill">${data.isActive ? 'SUPPLYING' : 'SUSPENDED'}</span>
+                                    </div>
+                                    <div class="col-md-5 text-end">
+                                        <h4 class="fw-black text-success">${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'VND' }).format(data.totalSpend)}</h4>
+                                        <div class="small fw-bold">Batches: ${data.totalOrders}</div>
+                                    </div>
+                                </div>
+                                <h6 class="fw-black uppercase border-bottom pb-2"><i class="fas fa-history me-2"></i>History & Logs</h6>
+                                <div class="log-container shadow-inner fw-bold">${log}</div>
+                                ${docs}
+                                <h6 class="fw-black uppercase border-bottom pb-2 mt-4"><i class="fas fa-boxes me-2"></i>Recent Imports</h6>
+                                <div class="table-responsive mt-2">
+                                    <table class="table table-sm table-bordered">
+                                        <thead class="table-light small fw-black"><tr><th>Batch No</th><th>Date</th><th class="text-end">Total</th></tr></thead>
+                                        <tbody>${orders}</tbody>
+                                    </table>
+                                </div>`;
+                    })
+                    .catch(err => {
+                        content.innerHTML = `<div class="alert alert-danger p-4 text-center"><h5>ERROR LOADING DATA</h5><p>${err.message}</p></div>`;
+                    });
+            }
+
+            function previewLogo(input) {
+                if (input.files && input.files[0]) {
+                    var reader = new FileReader();
+                    reader.onload = e => document.getElementById('logoPreview').src = e.target.result;
+                    reader.readAsDataURL(input.files[0]);
+                }
+            }
+
+            function exportToExcel() {
+                new Table2Excel().export(document.querySelectorAll("#supplierTable"), "Suppliers_PetCare");
+            }
+        </script>
+    </section>
+</body>
+
+</html>
